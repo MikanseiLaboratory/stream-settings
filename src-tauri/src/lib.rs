@@ -195,6 +195,13 @@ async fn install_winget_package(package_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn install_github_app(app_id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || winops::install_github_app(&app_id))
+        .await
+        .map_err(|error| format!("アプリのインストールに失敗しました: {error}"))?
+}
+
+#[tauri::command]
 async fn remove_debloat_group(app: tauri::AppHandle, group: String) -> Result<(), String> {
     let dir = debloat_dir(&app)?;
     let winget = winops::resolve_winget().ok();
@@ -272,6 +279,7 @@ pub fn run() {
             disable_fast_startup,
             disable_storage_sense,
             install_winget_package,
+            install_github_app,
             remove_debloat_group
         ])
         .run(tauri::generate_context!())
