@@ -64,6 +64,16 @@ const packageActions: Action[] = [
     batch: true,
     defaultSelected: true,
   },
+  {
+    id: 'pkg-tailscale',
+    command: 'install_winget_package',
+    args: { packageId: 'Tailscale.Tailscale' },
+    label: 'Tailscaleをインストール',
+    success: 'Tailscaleのインストールが完了しました',
+    failure: 'パッケージのインストールに失敗しました',
+    description: '離れた場所のPCとVPNでつなぐ Tailscale を入れます。',
+    batch: true,
+  },
 ];
 
 export const InstallPage: React.FC = () => {

@@ -14,6 +14,7 @@ pub const WINGET_PACKAGE_IDS: &[&str] = &[
     "Google.Chrome",
     "Microsoft.Coreutils",
     "Gyan.FFmpeg",
+    "Tailscale.Tailscale",
 ];
 
 pub fn install_winget_package(package_id: &str) -> Result<(), String> {
@@ -131,6 +132,7 @@ mod tests {
                 "Google.Chrome",
                 "Microsoft.Coreutils",
                 "Gyan.FFmpeg",
+                "Tailscale.Tailscale",
             ]
         );
     }
