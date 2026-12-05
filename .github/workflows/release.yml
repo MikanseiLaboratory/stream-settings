@@ -2,10 +2,11 @@ name: 'publish'
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'app-v*'
 
-# This workflow will trigger on each push to the `main` branch to create or update a GitHub release, build your app, and upload the artifacts to the release.
+# タグ push をトリガーに Windows 向けビルドを作成し、GitHub Release を公開して Discord へ通知する。
+# 例: バージョンを 0.1.8 に上げて main にマージしたら `git push origin app-v0.1.8`。
 
 jobs:
   publish-tauri:
@@ -37,8 +38,26 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: app-v__VERSION__ # the action automatically replaces \_\_VERSION\_\_ with the app version.
-          releaseName: 'App v__VERSION__'
-          releaseBody: 'See the assets to download this version and install.'
-          releaseDraft: true
+          releaseName: 'Stream Settings v__VERSION__'
+          releaseBody: |
+            ## Stream Settings v__VERSION__
+
+            インストーラーは下の Assets からダウンロードしてください。
+
+            - **Windows**: `.msi` または `-setup.exe`
+            - 自動アップデートに対応しています（設定画面の「更新を確認」、または起動時に確認）。
+
+            See the assets to download this version and install.
+          releaseDraft: false
           prerelease: false
+          includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  announce-discord:
+    name: Announce release on Discord
+    needs: [publish-tauri]
+    uses: ./.github/workflows/discord-notify.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
