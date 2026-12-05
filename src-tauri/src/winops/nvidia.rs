@@ -9,9 +9,17 @@ use windows::Win32::System::LibraryLoader::{
     GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32,
 };
 
+use super::registry::set_hkcu_dword;
+
 const OPERATION: &str = "NVIDIA向け最適化に失敗しました";
 const MISSING_DRIVER: &str = "NVIDIAドライバーが見つかりません。";
 const COLOR_WAIT: Duration = Duration::from_secs(3);
+
+/// NVIDIA コントロールパネル「プレビューによるイメージ設定の調整」の選択状態を持つキー。
+const NVTWEAK_KEY: &str = r"Software\NVIDIA Corporation\Global\NVTweak";
+const GESTALT_VALUE: &str = "Gestalt";
+/// Gestalt の値。0（未設定）= 3Dアプリケーションに任せる、1 = マイファレンス、2 = 詳細3Dイメージ設定を使用する。
+pub const ADVANCED_3D_IMAGE_SETTINGS: u32 = 2;
 
 const NVAPI_MAX_PHYSICAL_GPUS: usize = 64;
 const NVAPI_UNICODE_STRING_MAX: usize = 2048;
@@ -453,7 +461,19 @@ fn current_or_default_color(api: &NvApi, display_id: u32) -> NvColorData {
 pub fn optimize_nvidia_settings() -> Result<(), String> {
     let api = NvApi::load()?;
     api.apply_drs_settings()?;
+    use_advanced_3d_image_settings()?;
     api.switch_color_formats()
+}
+
+/// グローバル設定（ベースプロファイル）を実際に効かせるため、
+/// コントロールパネルの画質モードを「詳細3Dイメージ設定を使用する」に切り替える。
+pub fn use_advanced_3d_image_settings() -> Result<(), String> {
+    set_hkcu_dword(
+        NVTWEAK_KEY,
+        GESTALT_VALUE,
+        ADVANCED_3D_IMAGE_SETTINGS,
+        OPERATION,
+    )
 }
 
 #[cfg(test)]
@@ -507,6 +527,13 @@ mod tests {
         assert!(REQUIRED_DRS_SETTINGS.contains(&(PREFERRED_PSTATE_ID, PREFERRED_PSTATE_PREFER_MAX)));
         assert!(REQUIRED_DRS_SETTINGS.contains(&(VSYNCMODE_ID, VSYNCMODE_PASSIVE)));
         assert_eq!(APP_CONTROLLED_DRS_SETTINGS.len(), 9);
+    }
+
+    #[test]
+    fn advanced_3d_image_settings_use_gestalt_value_two() {
+        assert_eq!(NVTWEAK_KEY, r"Software\NVIDIA Corporation\Global\NVTweak");
+        assert_eq!(GESTALT_VALUE, "Gestalt");
+        assert_eq!(ADVANCED_3D_IMAGE_SETTINGS, 2);
     }
 
     #[test]

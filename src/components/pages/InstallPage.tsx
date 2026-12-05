@@ -64,6 +64,41 @@ const packageActions: Action[] = [
     batch: true,
     defaultSelected: true,
   },
+  {
+    id: 'pkg-tailscale',
+    command: 'install_winget_package',
+    args: { packageId: 'Tailscale.Tailscale' },
+    label: 'Tailscaleをインストール',
+    success: 'Tailscaleのインストールが完了しました',
+    failure: 'パッケージのインストールに失敗しました',
+    description: '離れた場所のPCとVPNでつなぐ Tailscale を入れます。',
+    batch: true,
+  },
+];
+
+const appActions: Action[] = [
+  {
+    id: 'app-omt-community-tools',
+    command: 'install_github_app',
+    args: { appId: 'omt-community-tools' },
+    label: 'OMT Community Toolsをインストール',
+    success: 'OMT Community Toolsのインストールが完了しました',
+    failure: 'アプリのインストールに失敗しました',
+    description:
+      'OMT（Open Media Transport）のコミュニティ製ツールを、GitHubの最新リリースから入れます。',
+    batch: true,
+  },
+  {
+    id: 'app-vmix-utility',
+    command: 'install_github_app',
+    args: { appId: 'vmix-utility' },
+    label: 'vMix Utilityをインストール',
+    success: 'vMix Utilityのインストールが完了しました',
+    failure: 'アプリのインストールに失敗しました',
+    description:
+      'vMixを管理するユーティリティを、GitHubの最新リリースから入れます。',
+    batch: true,
+  },
 ];
 
 export const InstallPage: React.FC = () => {
@@ -71,6 +106,8 @@ export const InstallPage: React.FC = () => {
     <>
       <h2 className="text-2xl font-bold mb-4">Install</h2>
       <ActionSection actions={packageActions} />
+      <h3 className="text-lg font-semibold mt-8 mb-3">アプリ</h3>
+      <ActionSection actions={appActions} />
     </>
   );
 };

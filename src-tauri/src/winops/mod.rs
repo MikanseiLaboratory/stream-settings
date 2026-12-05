@@ -3,8 +3,10 @@ mod com;
 mod debloat;
 mod desktop;
 mod dhcp;
+mod dialog;
 mod error;
 mod folders;
+mod github_apps;
 mod network;
 mod nvidia;
 mod onedrive;
@@ -35,7 +37,9 @@ pub use desktop::{
 pub use dhcp::{
     enable_dhcp, enable_dhcp_for_connected_adapters, list_network_adapters, NetworkAdapterInfo,
 };
+pub use dialog::confirm_update;
 pub use folders::delete_download_directory;
+pub use github_apps::install_github_app;
 pub use network::make_network_private;
 pub use nvidia::optimize_nvidia_settings;
 pub use onedrive::disable_onedrive_sync;

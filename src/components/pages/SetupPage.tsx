@@ -249,7 +249,7 @@ const actions: Action[] = [
     label: 'NVIDIA向けに最適化',
     success: 'NVIDIA向け最適化が完了しました',
     failure: 'NVIDIA向け最適化に失敗しました',
-    description: 'NVIDIAの電源を最大性能にし、画質設定をアプリ任せにします。モニターの色形式も配信向けに整えます。NVIDIA搭載PCのみ使えます。',
+    description: 'NVIDIAの電源を最大性能にし、コントロールパネルを「詳細3Dイメージ設定を使用する」に切り替えます。モニターの色形式も配信向けに整えます。NVIDIA搭載PCのみ使えます。',
     batch: true,
   },
 ];
