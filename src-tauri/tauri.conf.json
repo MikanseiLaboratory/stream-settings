@@ -24,7 +24,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "EastGeekSMash",
+    "publisher": "Mikansei Laboratory",
     "createUpdaterArtifacts": true,
     "resources": [
       "resources/debloat/*"
@@ -39,7 +39,7 @@
     "windows": {
       "nsis": {
         "installerHooks": "windows/installer-hooks.nsh",
-        "startMenuFolder": "EastGeekSMash"
+        "startMenuFolder": "Mikansei Laboratory"
       }
     }
   },
