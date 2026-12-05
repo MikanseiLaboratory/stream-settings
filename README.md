@@ -22,7 +22,7 @@ Stream Settingsは、プロダクション環境向けの設定自動化デス�
 
 ## ダウンロード
 
-最新のリリースは[こちら](https://github.com/eastgeeksmash/stream-settings/releases)からダウンロードできます。  
+最新のリリースは[こちら](https://github.com/MikanseiLaboratory/stream-settings/releases)からダウンロードできます。  
 
 ## 技術スタック
 
