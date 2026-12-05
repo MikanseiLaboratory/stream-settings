@@ -25,6 +25,13 @@ fn relaunch_as_admin() -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn confirm_update(version: String, notes: Option<String>) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || winops::confirm_update(&version, notes.as_deref()))
+        .await
+        .map_err(|error| format!("更新の確認ダイアログの表示に失敗しました: {error}"))?
+}
+
+#[tauri::command]
 fn logout_chrome() -> Result<(), String> {
     winops::logout_chrome()
 }
@@ -237,6 +244,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             is_elevated,
             relaunch_as_admin,
+            confirm_update,
             logout_discord,
             logout_chrome,
             delete_download_directory,

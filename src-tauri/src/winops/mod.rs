@@ -3,6 +3,7 @@ mod com;
 mod debloat;
 mod desktop;
 mod dhcp;
+mod dialog;
 mod error;
 mod folders;
 mod network;
@@ -35,6 +36,7 @@ pub use desktop::{
 pub use dhcp::{
     enable_dhcp, enable_dhcp_for_connected_adapters, list_network_adapters, NetworkAdapterInfo,
 };
+pub use dialog::confirm_update;
 pub use folders::delete_download_directory;
 pub use network::make_network_private;
 pub use nvidia::optimize_nvidia_settings;
