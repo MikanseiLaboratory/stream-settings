@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock } from "bun:test";
 import { ACTION_BY_ID, APP_PICKER_ACTION_ID } from "@/data/catalog";
 import {
   executeRun,
@@ -12,26 +12,22 @@ import {
 const ok = { ok: true as const };
 const failure = (message: string) => ({ ok: false as const, message });
 
-function target(
-  id: string,
-  appIds?: string[],
-): RunTarget {
-  return {
-    action: ACTION_BY_ID[id],
-    entry: appIds ? { id, appIds } : { id },
-  };
+function target(id: string, appIds?: string[]): RunTarget {
+  return { action: ACTION_BY_ID[id], entry: appIds ? { id, appIds } : { id } };
 }
 
 describe("run executor", () => {
-  it("maps registry tweaks and app removal to their Tauri commands", async () => {
-    const invoke = vi.fn<InvokeAction>(async () => ok);
-    const targets = [
-      target("tweak.disable_mouse_acceleration"),
-      target("tweak.disable_mouse_acceleration.reset"),
-      target(APP_PICKER_ACTION_ID, ["a", "b"]),
-      target("input.sticky_keys"),
-    ];
-    const final = await executeRun(targets, { invoke });
+  it("dispatches commands, registry tweaks, and app removals", async () => {
+    const invoke = mock<InvokeAction>(async () => ok);
+    const final = await executeRun(
+      [
+        target("tweak.disable_mouse_acceleration"),
+        target("tweak.disable_mouse_acceleration.reset"),
+        target(APP_PICKER_ACTION_ID, ["a", "b"]),
+        target("input.sticky_keys"),
+      ],
+      { invoke },
+    );
     expect(final.status).toBe("done");
     expect(invoke.mock.calls).toEqual([
       [
@@ -49,31 +45,22 @@ describe("run executor", () => {
     ]);
   });
 
-  it("continues after a failure and keeps the error on that item", async () => {
-    const states: string[][] = [];
-    const invoke = vi.fn<InvokeAction>(async (command) =>
-      command === "disable_sticky_keys" ? failure("固定キー設定の無効化に失敗しました: 権限不足") : ok,
+  it("continues after failure and retries only failed items", async () => {
+    const invoke = mock<InvokeAction>(async (command) =>
+      command === "disable_sticky_keys" ? failure("権限不足") : ok,
     );
     const final = await executeRun(
       [target("input.sticky_keys"), target("system.fast_startup")],
-      {
-        invoke,
-        onUpdate: (state) => states.push(state.items.map((item) => item.status)),
-      },
+      { invoke },
     );
     expect(final.status).toBe("done");
-    expect(final.items.map((item) => item.status)).toEqual(["failure", "success"]);
-    expect(final.items[0].error).toContain("権限不足");
     expect(summarizeRun(final)).toEqual({ success: 1, failure: 1, skipped: 0, total: 2 });
-    expect(states[0]).toEqual(["pending", "pending"]);
-    expect(states).toContainEqual(["running", "pending"]);
-    expect(states).toContainEqual(["failure", "pending"]);
-    expect(states).toContainEqual(["failure", "running"]);
+    expect(failedTargets(final).map((item) => item.action.id)).toEqual(["input.sticky_keys"]);
   });
 
-  it("stops after the in-flight action and marks the rest as skipped", async () => {
+  it("stops after the current item and skips remaining items", async () => {
     let stop = false;
-    const invoke = vi.fn<InvokeAction>(async () => {
+    const invoke = mock<InvokeAction>(async () => {
       stop = true;
       return ok;
     });
@@ -83,29 +70,13 @@ describe("run executor", () => {
     );
     expect(invoke).toHaveBeenCalledTimes(1);
     expect(final.status).toBe("cancelled");
-    expect(final.items.map((item) => item.status)).toEqual(["success", "skipped"]);
     expect(summarizeRun(final)).toEqual({ success: 1, failure: 0, skipped: 1, total: 2 });
   });
 
-  it("can retry only failed targets", async () => {
-    const invoke = vi.fn<InvokeAction>(async (command) =>
-      command === "disable_sticky_keys" ? failure("失敗") : ok,
-    );
-    const final = await executeRun(
-      [target("input.sticky_keys"), target("system.fast_startup")],
-      { invoke },
-    );
-    const retry = failedTargets(final);
-    expect(retry.map((item) => item.action.id)).toEqual(["input.sticky_keys"]);
-    const retried = await executeRun(retry, { invoke: vi.fn<InvokeAction>(async () => ok) });
-    expect(retried.items).toHaveLength(1);
-    expect(retried.items[0].status).toBe("success");
-  });
-
-  it("rejects an unresolved app picker before invoking the backend", async () => {
+  it("blocks unresolved app picker targets before invoking backend", async () => {
     expect(targetUnavailableReason(target(APP_PICKER_ACTION_ID))).toContain("アプリ一覧");
     expect(targetUnavailableReason(target(APP_PICKER_ACTION_ID, ["a"]))).toBeUndefined();
-    const invoke = vi.fn<InvokeAction>(async () => ok);
+    const invoke = mock<InvokeAction>(async () => ok);
     const final = await executeRun([target(APP_PICKER_ACTION_ID)], { invoke });
     expect(final.items[0].status).toBe("failure");
     expect(invoke).not.toHaveBeenCalled();

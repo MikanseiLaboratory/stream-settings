@@ -5,6 +5,20 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ActionDefinition } from "@/types/actions";
 
+export function formatActionMeta(action: ActionDefinition): string {
+  const parts: string[] = [];
+  if (action.requiresAdmin) parts.push("管理者権限");
+  if (action.restartHint) parts.push(action.restartHint);
+  if (action.networkRequired) parts.push("要ネットワーク");
+  return parts.join(" · ");
+}
+
+export function ImpactBadge({ impact }: { impact: ActionDefinition["impact"] }) {
+  if (impact === "destructive") return <Badge tone="danger">取り消し不可</Badge>;
+  if (impact === "disruptive") return <Badge tone="warning">中断を伴う</Badge>;
+  return null;
+}
+
 interface ActionCardProps {
   action: ActionDefinition;
   selected: boolean;
@@ -24,17 +38,7 @@ export function ActionCard({
   const unavailable = Boolean(action.unavailableReason);
   const displayLabel =
     appCount !== undefined && appCount > 0 ? `${action.label}（${appCount}件）` : action.label;
-
-  const metaParts: string[] = [];
-  if (action.requiresAdmin) {
-    metaParts.push("管理者権限");
-  }
-  if (action.restartHint) {
-    metaParts.push(action.restartHint);
-  }
-  if (action.networkRequired) {
-    metaParts.push("要ネットワーク");
-  }
+  const meta = formatActionMeta(action);
 
   return (
     <li
@@ -66,19 +70,13 @@ export function ActionCard({
               >
                 {displayLabel}
               </label>
-              {action.impact === "destructive" ? (
-                <Badge tone="danger">取り消し不可</Badge>
-              ) : action.impact === "disruptive" ? (
-                <Badge tone="warning">中断を伴う</Badge>
-              ) : null}
+              <ImpactBadge impact={action.impact} />
               {action.unavailableReason ? (
                 <Badge tone="muted">{action.unavailableReason}</Badge>
               ) : null}
             </div>
-            {metaParts.length > 0 ? (
-              <span className="shrink-0 text-[11px] leading-4 text-muted-foreground">
-                {metaParts.join(" · ")}
-              </span>
+            {meta ? (
+              <span className="shrink-0 text-[11px] leading-4 text-muted-foreground">{meta}</span>
             ) : null}
           </div>
 

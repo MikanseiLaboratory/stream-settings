@@ -1,4 +1,4 @@
-import { CATEGORY_BY_ID } from "@/data/categories";
+import { NAV_SECTIONS } from "@/data/categories";
 import { cn } from "@/lib/utils";
 import type { CategoryId } from "@/types/actions";
 
@@ -8,35 +8,6 @@ interface CategoryRailProps {
   selectedCountByCategory?: Partial<Record<CategoryId, number>>;
 }
 
-interface NavSection {
-  heading?: string;
-  ids: CategoryId[];
-}
-
-const NAV_SECTIONS: NavSection[] = [
-  {
-    ids: ["recommended"],
-  },
-  {
-    heading: "初期設定",
-    ids: [
-      "updates",
-      "system",
-      "background",
-      "privacy",
-      "input",
-      "browsers",
-      "apps",
-      "network",
-      "install",
-    ],
-  },
-  {
-    heading: "保守・返却",
-    ids: ["cleanup", "restore"],
-  },
-];
-
 export function CategoryRail({
   current,
   onSelect,
@@ -45,29 +16,25 @@ export function CategoryRail({
   return (
     <nav
       aria-label="設定カテゴリ"
-      className="hidden w-52 shrink-0 flex-col overflow-y-auto border-r bg-sidebar px-2 py-2.5 md:flex"
+      className="flex w-52 shrink-0 flex-col overflow-y-auto border-r bg-sidebar px-2 py-2.5"
     >
-      {NAV_SECTIONS.map((section, sectionIndex) => (
-        <div
-          key={section.heading ?? sectionIndex}
-          className={sectionIndex > 0 ? "mt-3" : undefined}
-        >
+      {NAV_SECTIONS.map((section, index) => (
+        <div key={section.heading ?? index} className={index > 0 ? "mt-3" : undefined}>
           {section.heading ? (
             <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
               {section.heading}
             </div>
           ) : null}
           <div className="space-y-0.5">
-            {section.ids.map((id) => {
-              const category = CATEGORY_BY_ID[id];
+            {section.categories.map((category) => {
               const Icon = category.icon;
-              const active = id === current;
-              const count = selectedCountByCategory[id] ?? 0;
+              const active = category.id === current;
+              const count = selectedCountByCategory[category.id] ?? 0;
               return (
                 <button
-                  key={id}
+                  key={category.id}
                   type="button"
-                  onClick={() => onSelect(id)}
+                  onClick={() => onSelect(category.id)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -76,12 +43,7 @@ export function CategoryRail({
                       : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      "size-3.5 shrink-0",
-                      active ? "text-primary" : "text-muted-foreground",
-                    )}
-                  />
+                  <Icon className={cn("size-3.5 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
                   <span className="min-w-0 flex-1 truncate">{category.label}</span>
                   {count > 0 ? (
                     <span

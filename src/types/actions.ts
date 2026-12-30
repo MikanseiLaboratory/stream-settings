@@ -13,26 +13,12 @@ export type CategoryId =
   | "restore";
 
 export type ActionCategoryId = Exclude<CategoryId, "recommended">;
-
 export type ActionImpact = "standard" | "disruptive" | "destructive";
 
 export type ActionInvocation =
-  | {
-      kind: "command";
-      command: string;
-      args?: Record<string, unknown>;
-      failureMessage: string;
-    }
-  | {
-      kind: "registry_tweak";
-      mode: "apply" | "reset";
-      tweakId: string;
-      failureMessage: string;
-    }
-  | {
-      kind: "app_picker";
-      failureMessage: string;
-    };
+  | { kind: "command"; command: string; args?: Record<string, unknown> }
+  | { kind: "registry_tweak"; mode: "apply" | "reset"; tweakId: string }
+  | { kind: "app_picker" };
 
 export interface ActionDefinition {
   id: string;
@@ -50,8 +36,9 @@ export interface ActionDefinition {
   order: number;
   warning?: string;
   networkRequired?: boolean;
-  invocation: ActionInvocation;
   unavailableReason?: string;
+  failureMessage: string;
+  invocation: ActionInvocation;
 }
 
 export interface SelectionEntry {
@@ -64,7 +51,7 @@ export interface DebloatAppInfo {
   method: string;
   displayName: string;
   description: string;
-  group: "default" | "gaming" | "hp" | "widgets" | string;
+  group: string;
 }
 
 export interface NetworkAdapter {

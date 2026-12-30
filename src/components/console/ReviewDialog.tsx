@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from "react";
 import AlertTriangle from "lucide-react/dist/esm/icons/triangle-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
+import { formatActionMeta, ImpactBadge } from "@/components/console/ActionCard";
 import { actionDisplayLabel, APP_PICKER_ACTION_ID } from "@/data/catalog";
 import { targetUnavailableReason, type RunTarget } from "@/lib/executor";
 
@@ -27,9 +27,7 @@ export function ReviewDialog({
   const blocked = targets.some((target) => targetUnavailableReason(target));
 
   useEffect(() => {
-    if (open) {
-      setAcknowledged(false);
-    }
+    if (open) setAcknowledged(false);
   }, [open]);
 
   return (
@@ -65,10 +63,7 @@ export function ReviewDialog({
           <p className="mt-1 pl-5.5 leading-relaxed text-red-800/90 dark:text-red-200/90">
             削除したデータや設定は元に戻せません。必要に応じて事前にバックアップしてください。
           </p>
-          <label
-            htmlFor={ackId}
-            className="mt-2.5 flex cursor-pointer items-start gap-2 pl-5.5 leading-relaxed text-foreground"
-          >
+          <label htmlFor={ackId} className="mt-2.5 flex cursor-pointer items-start gap-2 pl-5.5 leading-relaxed text-foreground">
             <input
               id={ackId}
               type="checkbox"
@@ -89,17 +84,7 @@ export function ReviewDialog({
 
       <ol className="divide-y overflow-hidden rounded-md border bg-background">
         {targets.map(({ action, entry }, index) => {
-          const metaParts: string[] = [];
-          if (action.requiresAdmin) {
-            metaParts.push("管理者権限");
-          }
-          if (action.restartHint) {
-            metaParts.push(action.restartHint);
-          }
-          if (action.networkRequired) {
-            metaParts.push("要ネットワーク");
-          }
-
+          const meta = formatActionMeta(action);
           return (
             <li key={entry.id} className="px-3.5 py-2.5">
               <div className="flex items-start gap-2.5">
@@ -112,17 +97,9 @@ export function ReviewDialog({
                       <span className="text-[13px] font-medium">
                         {actionDisplayLabel(action, entry)}
                       </span>
-                      {action.impact === "destructive" ? (
-                        <Badge tone="danger">取り消し不可</Badge>
-                      ) : action.impact === "disruptive" ? (
-                        <Badge tone="warning">中断を伴う</Badge>
-                      ) : null}
+                      <ImpactBadge impact={action.impact} />
                     </div>
-                    {metaParts.length > 0 ? (
-                      <span className="text-[11px] text-muted-foreground">
-                        {metaParts.join(" · ")}
-                      </span>
-                    ) : null}
+                    {meta ? <span className="text-[11px] text-muted-foreground">{meta}</span> : null}
                   </div>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {action.description}
@@ -146,11 +123,7 @@ export function ReviewDialog({
                       </summary>
                       <div className="mt-1.5 grid max-h-40 grid-cols-1 gap-x-4 gap-y-0.5 overflow-y-auto rounded border bg-muted/40 p-2 sm:grid-cols-2">
                         {entry.appIds.map((appId) => (
-                          <div
-                            key={appId}
-                            className="truncate text-muted-foreground"
-                            title={appNamesById[appId] ?? appId}
-                          >
+                          <div key={appId} className="truncate text-muted-foreground" title={appNamesById[appId] ?? appId}>
                             {appNamesById[appId] ?? appId}
                           </div>
                         ))}

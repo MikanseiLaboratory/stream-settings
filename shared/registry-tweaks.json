@@ -4,7 +4,7 @@
     "repository": "https://github.com/Raphire/Win11Debloat",
     "commit": "8015777d729d02bc698c287143033eed781c436a",
     "license": "MIT",
-    "note": "Regfiles and Undo definitions were ported to a restricted registry operation schema. The reset list restores the upstream defaults and is not a backup of previous values."
+    "note": "Regfiles and Undo definitions were ported to a restricted registry operation schema. When reset is omitted, resetting deletes all keys written by apply. This restores upstream defaults rather than backing up previous values."
   },
   "tweaks": [
     {
@@ -15,14 +15,10 @@
       "warning": "更新の配信やインストール自体は停止しません。更新期限に達した場合などは再起動されることがあります。",
       "restartHint": "再起動後に反映",
       "recommended": true,
-      "keywords": ["Windows Update", "自動再起動", "再起動"],
+      "keywords": ["Windows Update"],
       "apply": [
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "value": { "dword": 1 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "AUOptions", "value": { "dword": 4 } }
-      ],
-      "reset": [
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "AUOptions", "delete": true }
       ]
     },
     {
@@ -33,16 +29,11 @@
       "warning": "一部機器では専用ソフトの手動インストールが必要です。盗難防止ソフト等が動作しなくなる場合があります。導入済みアプリは削除されません。",
       "restartHint": "再起動後に反映",
       "recommended": true,
-      "keywords": ["OEM", "デバイス", "メーカー", "自動インストール", "WPBT"],
+      "keywords": ["OEM", "WPBT"],
       "apply": [
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata", "name": "PreventDeviceMetadataFromNetwork", "value": { "dword": 1 } },
         { "hive": "hklm", "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer", "name": "DisableCoInstallers", "value": { "dword": 1 } },
         { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager", "name": "DisableWpbtExecution", "value": { "dword": 1 } }
-      ],
-      "reset": [
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata", "name": "PreventDeviceMetadataFromNetwork", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer", "name": "DisableCoInstallers", "delete": true },
-        { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager", "name": "DisableWpbtExecution", "delete": true }
       ]
     },
     {
@@ -52,15 +43,10 @@
       "description": "Microsoft Storeアプリのバックグラウンド実行を無効にし、不要な同期や通知を抑えます。",
       "warning": "Storeアプリの同期や通知が停止します。OBSやvMixなどのデスクトップアプリ（Win32）は対象外です。",
       "restartHint": "サインアウトまたは再起動後に反映",
-      "recommended": false,
-      "keywords": ["バックグラウンド", "Store", "UWP", "同期"],
+      "keywords": ["UWP"],
       "apply": [
         { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "value": { "dword": 1 } },
         { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BackgroundAppGlobalToggle", "value": { "dword": 0 } }
-      ],
-      "reset": [
-        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "delete": true },
-        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BackgroundAppGlobalToggle", "delete": true }
       ]
     },
     {
@@ -70,8 +56,6 @@
       "description": "WindowsのAIサービス（WSAIFabricSvc）のスタートアップを手動に変更します。",
       "warning": "AI機能自体を削除するものではありません。CopilotやRecallを無効化済みでも、バックグラウンドサービスの自動起動を抑えられます。",
       "restartHint": "再起動後に反映",
-      "recommended": false,
-      "keywords": ["AI", "サービス", "WSAIFabricSvc", "自動起動"],
       "apply": [
         { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc", "name": "Start", "existing": true, "value": { "dword": 3 } }
       ],
@@ -87,14 +71,9 @@
       "warning": "Edgeの初回起動がわずかに遅くなる場合があります。全ユーザーに適用されます。",
       "restartHint": "Edge再起動後に反映",
       "recommended": true,
-      "keywords": ["Edge", "スタートアップ", "常駐", "バックグラウンド"],
       "apply": [
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "StartupBoostEnabled", "value": { "dword": 0 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BackgroundModeEnabled", "value": { "dword": 0 } }
-      ],
-      "reset": [
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "StartupBoostEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BackgroundModeEnabled", "delete": true }
       ]
     },
     {
@@ -104,8 +83,6 @@
       "description": "Edgeのサイドバー・Copilot・AI提案など、ブラウザ内のAI機能を無効にします。",
       "warning": "Edgeの設定画面に「組織によって管理されています」と表示される場合があります。今後の更新で仕様が変わることがあります。",
       "restartHint": "Edge再起動後に反映",
-      "recommended": false,
-      "keywords": ["Edge", "Copilot", "AI", "サイドバー"],
       "apply": [
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotCDPPageContext", "value": { "dword": 0 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotPageContext", "value": { "dword": 0 } },
@@ -125,26 +102,6 @@
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "M365LinksAutoOpenCopilotEnabled", "value": { "dword": 0 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "RemixAvailability", "value": { "dword": 0 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BlueprintGWAAvailability", "value": { "dword": 0 } }
-      ],
-      "reset": [
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotCDPPageContext", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotPageContext", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "HubsSidebarEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "Microsoft365CopilotChatIconEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeEntraCopilotPageContext", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeHistoryAISearchEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "ComposeInlineEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "GenAILocalFoundationalModelSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "NewTabPageBingChatEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BuiltInAIAPIsEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "AIGenThemesEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "ShareBrowsingHistoryWithCopilotSearchAllowed", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotCoworkToolActionsEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotAddressBarSuggestionsEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotNewTabPageEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "M365LinksAutoOpenCopilotEnabled", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "RemixAvailability", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BlueprintGWAAvailability", "delete": true }
       ]
     },
     {
@@ -154,8 +111,6 @@
       "description": "Gemini・文章作成支援・AI履歴検索・入力予測など、ChromeのAI機能を無効にします。",
       "warning": "入力予測や履歴検索などの一部機能も使えなくなります。設定画面に「組織によって管理されています」と表示される場合があります。",
       "restartHint": "Chrome再起動後に反映",
-      "recommended": false,
-      "keywords": ["Chrome", "Gemini", "AI", "入力支援"],
       "apply": [
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AIModeSettings", "value": { "dword": 1 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AutofillPredictionSettings", "value": { "dword": 2 } },
@@ -173,24 +128,6 @@
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "TabCompareSettings", "value": { "dword": 2 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "ThirdPartyAiChatSettings", "value": { "dword": 1 } },
         { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "VoiceTypingSettings", "value": { "dword": 2 } }
-      ],
-      "reset": [
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AIModeSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AutofillPredictionSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "ChromeSuggestionsSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "CreateThemesSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "DevToolsGenAiSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "FindAndFillWithGeminiSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GeminiSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GeminiSparkSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GenAILocalFoundationalModelSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "HelpMeWriteSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "HistorySearchSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "SearchContentSharingSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "SmartTabSharingSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "TabCompareSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "ThirdPartyAiChatSettings", "delete": true },
-        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "VoiceTypingSettings", "delete": true }
       ]
     },
     {
@@ -201,7 +138,6 @@
       "warning": "ポインターの操作感が変わります。サインアウト後に反映されます。",
       "restartHint": "サインアウト後に反映",
       "recommended": true,
-      "keywords": ["マウス", "ポインター", "加速", "精度"],
       "apply": [
         { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseSpeed", "value": { "sz": "0" } },
         { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseThreshold1", "value": { "sz": "0" } },
@@ -221,7 +157,7 @@
       "warning": "右クリックからアプリを強制終了できるようになります。未保存のデータは失われる場合があります。",
       "restartHint": "エクスプローラー再起動後に反映",
       "recommended": true,
-      "keywords": ["タスクバー", "タスクの終了", "終了", "復旧"],
+      "keywords": ["復旧"],
       "apply": [
         { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "value": { "dword": 1 } }
       ],
