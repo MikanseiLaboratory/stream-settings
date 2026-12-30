@@ -59,17 +59,70 @@ export function ProgressDialog({
   const [stopRequested, setStopRequested] = useState(false);
   const running = state?.status === "running";
   const summary = state ? summarizeRun(state) : { success: 0, failure: 0, skipped: 0, total: 0 };
-  const completed = summary.success + summary.failure + summary.skipped;
-  const percent = summary.total > 0 ? Math.round((completed / summary.total) * 100) : 0;
+  const processed = summary.success + summary.failure;
+  const percent = summary.total > 0 ? Math.round((processed / summary.total) * 100) : 0;
   const current = state?.items[state.currentIndex];
+  const allFailed = summary.total > 0 && summary.failure === summary.total;
+  const restartHints = Array.from(
+    new Set(
+      (state?.items ?? [])
+        .filter((item) => item.status === "success" && item.action.restartHint)
+        .map((item) => item.action.restartHint as string),
+    ),
+  );
 
   const title = running
-    ? "設定を適用中"
+    ? "操作を実行中"
     : state?.status === "cancelled"
       ? "実行を中止しました"
-      : summary.failure > 0
-        ? "一部の項目が失敗しました"
-        : "実行が完了しました";
+      : allFailed
+        ? summary.total === 1
+          ? "実行に失敗しました"
+          : "すべての項目が失敗しました"
+        : summary.failure > 0
+          ? "一部の項目が失敗しました"
+          : "実行が完了しました";
+
+  const doneDescription = (() => {
+    const base =
+      summary.total === 1
+        ? "選択した項目が完了しました。"
+        : `選択した${summary.success}件がすべて完了しました。`;
+    if (restartHints.length === 1) {
+      return summary.total === 1
+        ? `選択した項目が完了しました（${restartHints[0]}）。`
+        : `選択した${summary.success}件がすべて完了しました（${restartHints[0]}）。`;
+    }
+    if (restartHints.length > 1) {
+      return `${base}一部の項目は再起動またはサインアウト後に反映されます。`;
+    }
+    return base;
+  })();
+
+  const description = running
+    ? "完了するまでアプリを閉じないでください。「残りを中止」を押すと、現在実行中の項目が終わった時点で後続を中止します。"
+    : state?.status === "cancelled"
+      ? summary.success > 0 && summary.failure > 0
+        ? `成功した${summary.success}件は反映済み、残りの${summary.skipped}件は未実行です。失敗した${summary.failure}件は下から再試行できます。`
+        : summary.failure > 0
+          ? `残りの${summary.skipped}件は未実行です。失敗した${summary.failure}件はエラーを確認して再試行できます。`
+          : summary.success > 0
+            ? `成功した${summary.success}件は反映済みで、残りの${summary.skipped}件は未実行のまま中止しました。`
+            : `残りの${summary.skipped}件を実行せずに中止しました。`
+      : allFailed
+        ? "下のエラー内容を確認のうえ、必要に応じて再試行してください。"
+        : summary.failure > 0
+          ? `成功した${summary.success}件は反映済みです。下のエラー内容を確認し、失敗した${summary.failure}件のみ再試行できます。`
+          : doneDescription;
+
+  const progressText =
+    running && current
+      ? actionDisplayLabel(current.action, current.entry)
+      : state?.status === "cancelled"
+        ? `${processed} / ${summary.total} 件を処理（未実行 ${summary.skipped}件）`
+        : summary.failure > 0
+          ? `${summary.total}件中 ${summary.success}件成功・${summary.failure}件失敗`
+          : `${summary.total}件すべて完了`;
 
   return (
     <Modal
@@ -80,15 +133,7 @@ export function ProgressDialog({
         }
       }}
       title={title}
-      description={
-        running
-          ? "処理が完了するまでアプリを閉じずにお待ちください。実行中の項目が終わると後続を中止できます。"
-          : state?.status === "cancelled"
-            ? "実行中だった項目を完了し、残りの項目を未実行にしました。"
-            : summary.failure > 0
-              ? "結果を確認し、必要に応じて失敗した項目のみ再試行してください。"
-              : "選択したすべての項目が完了しました。"
-      }
+      description={description}
       hideClose={running}
       className="max-w-2xl"
       footer={
@@ -114,7 +159,7 @@ export function ProgressDialog({
                 variant="outline"
                 onClick={() => onRetry(failedTargets(state))}
               >
-                失敗した項目を再試行
+                失敗した{summary.failure}件を再試行
               </Button>
             ) : null}
             <Button type="button" size="sm" onClick={onClose}>
@@ -126,11 +171,7 @@ export function ProgressDialog({
     >
       <div className="mb-3.5">
         <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-          <span className="truncate font-medium">
-            {running && current
-              ? actionDisplayLabel(current.action, current.entry)
-              : `${completed} / ${summary.total} 件完了`}
-          </span>
+          <span className="truncate font-medium">{progressText}</span>
           <span className="shrink-0 tabular-nums text-muted-foreground">{percent}%</span>
         </div>
         <div

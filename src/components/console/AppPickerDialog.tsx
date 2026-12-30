@@ -75,7 +75,7 @@ export function AppPickerDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="削除対象アプリの選択"
-      description="チェックを入れたアプリを削除します。残したいアプリはチェックを外してください。"
+      description="チェックを入れたアプリを実行予定に追加します（この画面ではまだ削除されません）。"
       className="max-w-2xl"
       footer={
         <>
@@ -91,7 +91,7 @@ export function AppPickerDialog({
             disabled={checked.size === 0}
             onClick={() => onConfirm([...checked])}
           >
-            決定
+            実行予定に反映
           </Button>
         </>
       }

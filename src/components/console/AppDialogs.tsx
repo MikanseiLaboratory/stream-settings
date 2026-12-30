@@ -97,7 +97,7 @@ export function SettingsDialog({ open, onOpenChange }: DialogProps) {
             onClick={() => void checkForUpdates()}
           >
             {checkingUpdate ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
-            更新を確認
+            {checkingUpdate ? "確認中..." : "更新を確認"}
           </Button>
         </div>
       </section>
