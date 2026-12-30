@@ -37,10 +37,13 @@ describe("action catalog", () => {
   });
 
   it("keeps standard preset and mutually exclusive pairs valid", () => {
-    const standardIds = ACTION_CATALOG.filter((action) => action.defaultSelected).map((a) => a.id);
-    expect(standardIds).toContain(APP_PICKER_ACTION_ID);
+    const standard = ACTION_CATALOG.filter((action) => action.defaultSelected);
+    const standardIds = standard.map((action) => action.id);
     expect(standardIds).toContain("system.power");
+    expect(standardIds).not.toContain(APP_PICKER_ACTION_ID);
     expect(standardIds).not.toContain("cleanup.delete_downloads");
+    expect(ACTION_BY_ID[APP_PICKER_ACTION_ID].recommended).toBe(false);
+    expect(standard.every((action) => action.recommended)).toBe(true);
     expect(ACTION_BY_ID["system.aero_disable"].exclusiveGroup).toBe(
       ACTION_BY_ID["restore.aero"].exclusiveGroup,
     );

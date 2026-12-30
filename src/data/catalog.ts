@@ -315,8 +315,8 @@ const builtInInputs: ActionInput[] = [
     keywords: ["プリインストール"],
     impact: "destructive",
     requiresAdmin: true,
-    recommended: true,
-    defaultSelected: true,
+    recommended: false,
+    defaultSelected: false,
     warning: "削除したアプリは元に戻せない場合があります（Microsoft Storeから再インストールできるものもあります）。",
     failureMessage: "不要アプリの削除に失敗しました",
     invocation: { kind: "app_picker" },
@@ -502,10 +502,10 @@ function materializeActions(inputs: ActionInput[]): ActionDefinition[] {
       return {
         impact: "standard",
         requiresAdmin: false,
-        recommended: false,
         defaultSelected: false,
         failureMessage: `${input.label}に失敗しました`,
         ...input,
+        recommended: input.recommended ?? Boolean(input.defaultSelected),
         order: categoryBaseOrder(input.category) + offset,
       };
     })

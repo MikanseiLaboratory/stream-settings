@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import AlertTriangle from "lucide-react/dist/esm/icons/triangle-alert";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
-import { formatActionMeta, ImpactBadge } from "@/components/console/ActionCard";
+import { ActionFlagIcons } from "@/components/console/ActionCard";
 import { actionDisplayLabel, APP_PICKER_ACTION_ID } from "@/data/catalog";
 import { targetUnavailableReason, type RunTarget } from "@/lib/executor";
 
@@ -82,59 +82,53 @@ export function ReviewDialog({
         </p>
       ) : null}
 
-      <ol className="divide-y overflow-hidden rounded-md border bg-background">
-        {targets.map(({ action, entry }, index) => {
-          const meta = formatActionMeta(action);
-          return (
-            <li key={entry.id} className="px-3.5 py-2.5">
-              <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                  {index + 1}.
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[13px] font-medium">
-                        {actionDisplayLabel(action, entry)}
-                      </span>
-                      <ImpactBadge impact={action.impact} />
-                    </div>
-                    {meta ? <span className="text-[11px] text-muted-foreground">{meta}</span> : null}
-                  </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {action.description}
-                  </p>
-                  {action.warning ? (
-                    <p
-                      className={
-                        action.impact === "destructive"
-                          ? "mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-red-700 dark:text-red-300"
-                          : "mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-amber-800 dark:text-amber-300"
-                      }
-                    >
-                      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                      <span>{action.warning}</span>
-                    </p>
-                  ) : null}
-                  {action.id === APP_PICKER_ACTION_ID && entry.appIds?.length ? (
-                    <details className="mt-2 text-xs">
-                      <summary className="cursor-pointer font-medium text-foreground">
-                        削除対象アプリ（{entry.appIds.length}件）
-                      </summary>
-                      <div className="mt-1.5 grid max-h-40 grid-cols-1 gap-x-4 gap-y-0.5 overflow-y-auto rounded border bg-muted/40 p-2 sm:grid-cols-2">
-                        {entry.appIds.map((appId) => (
-                          <div key={appId} className="truncate text-muted-foreground" title={appNamesById[appId] ?? appId}>
-                            {appNamesById[appId] ?? appId}
-                          </div>
-                        ))}
-                      </div>
-                    </details>
-                  ) : null}
+      <ol className="divide-y rounded-md border bg-background">
+        {targets.map(({ action, entry }, index) => (
+          <li key={entry.id} className="px-3.5 py-2.5 first:rounded-t-md last:rounded-b-md">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                {index + 1}.
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-medium">
+                    {actionDisplayLabel(action, entry)}
+                  </span>
+                  <ActionFlagIcons action={action} />
                 </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {action.description}
+                </p>
+                {action.warning ? (
+                  <p
+                    className={
+                      action.impact === "destructive"
+                        ? "mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-red-700 dark:text-red-300"
+                        : "mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-amber-800 dark:text-amber-300"
+                    }
+                  >
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                    <span>{action.warning}</span>
+                  </p>
+                ) : null}
+                {action.id === APP_PICKER_ACTION_ID && entry.appIds?.length ? (
+                  <details className="mt-2 text-xs">
+                    <summary className="cursor-pointer font-medium text-foreground">
+                      削除対象アプリ（{entry.appIds.length}件）
+                    </summary>
+                    <div className="mt-1.5 grid max-h-40 grid-cols-1 gap-x-4 gap-y-0.5 overflow-y-auto rounded border bg-muted/40 p-2 sm:grid-cols-2">
+                      {entry.appIds.map((appId) => (
+                        <div key={appId} className="truncate text-muted-foreground" title={appNamesById[appId] ?? appId}>
+                          {appNamesById[appId] ?? appId}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                ) : null}
               </div>
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
       </ol>
     </Modal>
   );

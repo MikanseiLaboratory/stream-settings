@@ -13,6 +13,7 @@ import { ActionCard } from "@/components/console/ActionCard";
 import { ActionTray } from "@/components/console/ActionTray";
 import { AppPickerDialog } from "@/components/console/AppPickerDialog";
 import { CategoryRail } from "@/components/console/CategoryRail";
+import { DhcpAdapterPanel } from "@/components/console/DhcpAdapterPanel";
 import { ProgressDialog } from "@/components/console/ProgressDialog";
 import { ReviewDialog } from "@/components/console/ReviewDialog";
 import { TopBar } from "@/components/console/TopBar";
@@ -51,6 +52,12 @@ import type {
   SelectionEntry,
 } from "@/types/actions";
 
+const DHCP_CONNECTED_ID = "network.dhcp.connected";
+
+function isDhcpAction(action: ActionDefinition): boolean {
+  return action.id === DHCP_CONNECTED_ID || action.id.startsWith("network.dhcp.adapter:");
+}
+
 function LoadErrorBanner({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
@@ -59,6 +66,30 @@ function LoadErrorBanner({ message, onRetry }: { message: string; onRetry: () =>
         再読み込み
       </Button>
     </div>
+  );
+}
+
+function ActionGroupSection({
+  id,
+  heading,
+  count,
+  children,
+}: {
+  id: string;
+  heading: string;
+  count: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id}>
+      <div className="mb-1.5 flex items-center justify-between px-0.5">
+        <h2 id={id} className="text-xs font-semibold text-muted-foreground">
+          {heading}
+        </h2>
+        <span className="text-[11px] tabular-nums text-muted-foreground">{count}件</span>
+      </div>
+      <ul className="divide-y rounded-lg border bg-card">{children}</ul>
+    </section>
   );
 }
 
@@ -154,12 +185,17 @@ function App() {
     });
   }, [appsError, appsLoading, defaultAppIds]);
 
+  const adapterActions = useMemo(() => buildAdapterActions(adapters), [adapters]);
+  const adapterActionsById = useMemo(
+    () => Object.fromEntries(adapterActions.map((action) => [action.id, action])),
+    [adapterActions],
+  );
   const actions = useMemo(
     () =>
-      [...ACTION_CATALOG, ...buildAdapterActions(adapters)].sort(
+      [...ACTION_CATALOG, ...adapterActions].sort(
         (left, right) => left.order - right.order || left.id.localeCompare(right.id),
       ),
-    [adapters],
+    [adapterActions],
   );
   const actionsById = useMemo(
     () => Object.fromEntries(actions.map((action) => [action.id, action])),
@@ -191,6 +227,19 @@ function App() {
     () => (searching ? groupActionsByCategory(filteredActions) : []),
     [filteredActions, searching],
   );
+  const recommendedStandard = useMemo(
+    () => filteredActions.filter((action) => action.defaultSelected),
+    [filteredActions],
+  );
+  const recommendedOptional = useMemo(
+    () => filteredActions.filter((action) => !action.defaultSelected),
+    [filteredActions],
+  );
+  const networkGeneralActions = useMemo(
+    () => filteredActions.filter((action) => !isDhcpAction(action)),
+    [filteredActions],
+  );
+
   const reviewTargets = useMemo(
     () => resolveTargets(selected, actionsById),
     [actionsById, selected],
@@ -314,65 +363,88 @@ function App() {
                     {searching ? `「${query.trim()}」の一致項目（全カテゴリ）` : currentCategory.description}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {filteredActions.length}件
-                </span>
+                {!searching && category === "network" ? null : (
+                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {filteredActions.length}件
+                  </span>
+                )}
               </div>
 
-              {appsError ? (
+              {category === "apps" && appsError ? (
                 <LoadErrorBanner
                   message={`アプリ一覧の取得に失敗しました: ${appsError}`}
                   onRetry={() => void loadDebloatApps()}
                 />
               ) : null}
-              {adaptersError ? (
-                <LoadErrorBanner
-                  message={`ネットワークアダプターの取得に失敗しました: ${adaptersError}`}
-                  onRetry={() => void loadAdapters()}
-                />
-              ) : null}
               {category === "apps" && appsLoading ? (
                 <p className="mb-3 text-xs text-muted-foreground">アプリ一覧を読み込んでいます...</p>
               ) : null}
-              {category === "network" && adaptersLoading ? (
-                <p className="mb-3 text-xs text-muted-foreground">ネットワークアダプターを取得しています...</p>
-              ) : null}
 
-              {filteredActions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/50 px-6 py-12 text-center">
-                  <SearchX className="size-6 text-muted-foreground" />
-                  <h2 className="mt-2.5 text-sm font-medium">一致する項目がありません</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {searching
-                      ? "検索語を変更するか、検索をクリアしてカテゴリから選択してください。"
-                      : "このカテゴリに表示する項目はありません。"}
-                  </p>
-                  {searching ? (
+              {searching ? (
+                filteredActions.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/50 px-6 py-12 text-center">
+                    <SearchX className="size-6 text-muted-foreground" />
+                    <h2 className="mt-2.5 text-sm font-medium">一致する項目がありません</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      検索語を変更するか、検索をクリアしてカテゴリから選択してください。
+                    </p>
                     <Button type="button" size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => setQuery("")}>
                       検索をクリア
                     </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {searchGroups.map((group) => (
+                      <ActionGroupSection
+                        key={group.category}
+                        id={`search-group-${group.category}`}
+                        heading={group.label}
+                        count={group.actions.length}
+                      >
+                        {group.actions.map(renderRow)}
+                      </ActionGroupSection>
+                    ))}
+                  </div>
+                )
+              ) : category === "recommended" ? (
+                <div className="space-y-4">
+                  {recommendedStandard.length > 0 ? (
+                    <ActionGroupSection
+                      id="recommended-standard"
+                      heading="配信PC標準（初期選択）"
+                      count={recommendedStandard.length}
+                    >
+                      {recommendedStandard.map(renderRow)}
+                    </ActionGroupSection>
+                  ) : null}
+                  {recommendedOptional.length > 0 ? (
+                    <ActionGroupSection
+                      id="recommended-optional"
+                      heading="追加でおすすめ"
+                      count={recommendedOptional.length}
+                    >
+                      {recommendedOptional.map(renderRow)}
+                    </ActionGroupSection>
                   ) : null}
                 </div>
-              ) : searching ? (
-                <div className="space-y-4">
-                  {searchGroups.map((group) => (
-                    <section key={group.category} aria-labelledby={`search-group-${group.category}`}>
-                      <div className="mb-1.5 flex items-center justify-between px-0.5">
-                        <h2 id={`search-group-${group.category}`} className="text-xs font-semibold text-muted-foreground">
-                          {group.label}
-                        </h2>
-                        <span className="text-[11px] tabular-nums text-muted-foreground">
-                          {group.actions.length}件
-                        </span>
-                      </div>
-                      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-                        {group.actions.map(renderRow)}
-                      </ul>
-                    </section>
-                  ))}
-                </div>
+              ) : category === "network" ? (
+                <>
+                  <ul className="divide-y rounded-lg border bg-card">
+                    {networkGeneralActions.map(renderRow)}
+                  </ul>
+                  <DhcpAdapterPanel
+                    adapters={adapters}
+                    loading={adaptersLoading}
+                    error={adaptersError}
+                    bulkAction={ACTION_BY_ID[DHCP_CONNECTED_ID]}
+                    adapterActionsById={adapterActionsById}
+                    selectedIds={selectedIds}
+                    onToggleAction={handleToggle}
+                    onRefresh={() => void loadAdapters()}
+                  />
+                </>
               ) : (
-                <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+                <ul className="divide-y rounded-lg border bg-card">
                   {filteredActions.map(renderRow)}
                 </ul>
               )}

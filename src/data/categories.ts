@@ -24,7 +24,7 @@ export interface CategoryDefinition {
 }
 
 export const CATEGORIES: CategoryDefinition[] = [
-  { id: "recommended", label: "おすすめ", description: "配信PC向けの追加推奨設定です。標準構成の項目は右側の実行予定から確認できます。", icon: Star },
+  { id: "recommended", label: "おすすめ", description: "配信PCの標準設定（初期選択）と、環境に応じて追加する推奨設定です。", icon: Star },
   { id: "updates", label: "更新と再起動", description: "配信中の自動再起動や、意図しないアプリの自動導入を防ぎます。", icon: RefreshCw, section: "setup" },
   { id: "system", label: "電源とシステム", description: "電源プラン、ストレージ、デスクトップ表示を設定します。", icon: Monitor, section: "setup" },
   { id: "background", label: "通知とバックグラウンド", description: "通知・効果音やバックグラウンド動作を抑えます。", icon: Bell, section: "setup" },
