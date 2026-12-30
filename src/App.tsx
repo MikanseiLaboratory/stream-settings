@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "./App.css";
 import { invoke } from "@tauri-apps/api/core";
 import { toast } from "sonner";
 import SearchX from "lucide-react/dist/esm/icons/search-x";
@@ -45,7 +46,6 @@ import {
   removeAction,
   resolvePickerAppIds,
   sanitizeEntries,
-  selectedCountsByCategory,
   setAppPickerSelection,
   toggleAction,
   writeSavedSelection,
@@ -172,11 +172,6 @@ function App() {
   const actionsById = useMemo(
     () => Object.fromEntries(actions.map((action) => [action.id, action])),
     [actions],
-  );
-
-  const counts = useMemo(
-    () => selectedCountsByCategory(selected, actionsById),
-    [actionsById, selected],
   );
 
   const commitSelection = useCallback((next: SelectionEntry[]) => {
@@ -342,7 +337,6 @@ function App() {
           <div className="flex min-h-0 flex-1">
             <CategoryRail
               current={category}
-              counts={counts}
               onSelect={(nextCategory) => {
                 setCategory(nextCategory);
                 setQuery("");

@@ -693,7 +693,7 @@ export const ACTION_BY_ID: Record<string, ActionDefinition> = Object.fromEntries
 export const APP_PICKER_ACTION_ID = "apps.default.picker";
 
 export function isRecommended(action: ActionDefinition): boolean {
-  return action.recommended || action.defaultSelected;
+  return action.recommended;
 }
 
 export function getRegistryTweakCount(): number {

@@ -26,7 +26,7 @@ export const CATEGORIES: CategoryDefinition[] = [
   {
     id: "recommended",
     label: "おすすめ",
-    description: "配信PCの準備でよく使う項目と、配信向けにおすすめの項目です。",
+    description: "配信PCに追加でおすすめする設定です。「配信PC標準」の項目は実行予定から確認できます。",
     icon: Star,
   },
   {

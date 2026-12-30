@@ -1,4 +1,4 @@
-import { APP_PICKER_ACTION_ID, actionDisplayLabel, isRecommended } from "@/data/catalog";
+import { APP_PICKER_ACTION_ID, actionDisplayLabel } from "@/data/catalog";
 import type { ActionDefinition, SelectionEntry } from "@/types/actions";
 
 export const SELECTION_STORAGE_KEY = "stream-settings-selection-v1";
@@ -198,24 +198,6 @@ export function writeSavedSelection(
   } catch {
     // Storage may be unavailable in a locked-down WebView. The session still works.
   }
-}
-
-export function selectedCountsByCategory(
-  entries: SelectionEntry[],
-  actionsById: ActionMap,
-): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const entry of entries) {
-    const action = actionsById[entry.id];
-    if (!action) {
-      continue;
-    }
-    counts[action.category] = (counts[action.category] ?? 0) + 1;
-    if (isRecommended(action)) {
-      counts.recommended = (counts.recommended ?? 0) + 1;
-    }
-  }
-  return counts;
 }
 
 export function selectionLabel(entry: SelectionEntry, actionsById: ActionMap): string {

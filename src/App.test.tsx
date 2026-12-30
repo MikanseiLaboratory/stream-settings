@@ -97,6 +97,7 @@ describe("one-page console", () => {
     const user = await renderLoadedApp();
     await clearStandardSelection(user);
 
+    await user.click(screen.getByRole("button", { name: "入力と操作" }));
     await user.click(
       screen.getByRole("checkbox", { name: "固定キーを無効化を実行候補に追加" }),
     );
@@ -186,6 +187,7 @@ describe("one-page console", () => {
 
   it("lets the operator keep selected standard apps out of the removal plan", async () => {
     const user = await renderLoadedApp();
+    await user.click(screen.getByRole("button", { name: "アプリ" }));
     await user.click(screen.getByRole("button", { name: "削除するアプリを選び直す" }));
 
     const picker = await screen.findByRole("dialog");

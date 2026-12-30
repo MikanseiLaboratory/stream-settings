@@ -57,32 +57,11 @@ export function ActionCard({
             >
               {displayLabel}
             </label>
-            {action.recommended ? (
-              <Badge tone="success">
-                <Sparkles className="size-3" />
-                おすすめ
-              </Badge>
-            ) : null}
-            {action.requiresAdmin ? (
-              <Badge tone="outline">
-                <ShieldCheck className="size-3" />
-                管理者
-              </Badge>
-            ) : null}
-            {action.restartHint ? (
-              <Badge tone="outline">
-                <RotateCw className="size-3" />
-                {action.restartHint}
-              </Badge>
-            ) : null}
-            {action.networkRequired ? <Badge tone="outline">ネットワーク必要</Badge> : null}
             {action.impact === "destructive" ? (
               <Badge tone="danger">取り消し不可</Badge>
             ) : action.impact === "disruptive" ? (
               <Badge tone="warning">中断を伴う</Badge>
-            ) : (
-              <Badge tone="muted">通常</Badge>
-            )}
+            ) : null}
             {action.unavailableReason ? (
               <Badge tone="warning">{action.unavailableReason}</Badge>
             ) : null}
@@ -90,6 +69,32 @@ export function ActionCard({
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {action.description}
           </p>
+          {action.recommended ||
+          action.requiresAdmin ||
+          action.restartHint ||
+          action.networkRequired ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-4 text-muted-foreground">
+              {action.recommended ? (
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                  <Sparkles className="size-3" />
+                  おすすめ
+                </span>
+              ) : null}
+              {action.requiresAdmin ? (
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck className="size-3" />
+                  管理者
+                </span>
+              ) : null}
+              {action.restartHint ? (
+                <span className="inline-flex items-center gap-1">
+                  <RotateCw className="size-3" />
+                  {action.restartHint}
+                </span>
+              ) : null}
+              {action.networkRequired ? <span>ネットワーク必要</span> : null}
+            </div>
+          ) : null}
           {action.warning && action.impact !== "standard" ? (
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />

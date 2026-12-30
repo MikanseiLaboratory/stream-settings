@@ -5,10 +5,9 @@ import type { CategoryId } from "@/types/actions";
 interface CategoryRailProps {
   current: CategoryId;
   onSelect: (category: CategoryId) => void;
-  counts: Record<string, number>;
 }
 
-export function CategoryRail({ current, onSelect, counts }: CategoryRailProps) {
+export function CategoryRail({ current, onSelect }: CategoryRailProps) {
   return (
     <nav
       aria-label="設定カテゴリ"
@@ -18,7 +17,6 @@ export function CategoryRail({ current, onSelect, counts }: CategoryRailProps) {
         {CATEGORIES.map((category) => {
           const Icon = category.icon;
           const active = category.id === current;
-          const count = counts[category.id] ?? 0;
           return (
             <button
               key={category.id}
@@ -34,18 +32,6 @@ export function CategoryRail({ current, onSelect, counts }: CategoryRailProps) {
             >
               <Icon className="size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{category.label}</span>
-              {count > 0 ? (
-                <span
-                  className={cn(
-                    "min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5",
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {count}
-                </span>
-              ) : null}
             </button>
           );
         })}

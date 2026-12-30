@@ -89,7 +89,7 @@ export function ActionTray({
             </p>
           </div>
         ) : (
-          <ol className="space-y-2">
+          <ul className="space-y-2">
             {entries.map((entry, index) => {
               const action = actionsById[entry.id];
               const isUnavailable = Boolean(action && targetUnavailableReason({ entry, action }));
@@ -105,11 +105,6 @@ export function ActionTray({
                     <div className="text-xs font-medium leading-relaxed">
                       {action ? actionDisplayLabel(action, entry) : entry.id}
                     </div>
-                    {action?.impact === "destructive" ? (
-                      <div className="mt-1 text-[11px] text-red-700 dark:text-red-300">
-                        取り消せない操作です
-                      </div>
-                    ) : null}
                     {isUnavailable ? (
                       <div className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
                         現在は実行できません
@@ -127,7 +122,7 @@ export function ActionTray({
                 </li>
               );
             })}
-          </ol>
+          </ul>
         )}
       </div>
 
