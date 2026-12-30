@@ -2,7 +2,7 @@ import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
-import { formatInvokeError, showErrorToast } from "@/lib/invoke";
+import { formatActionError, showErrorToast } from "@/lib/invoke";
 
 interface AdminWarningProps {
   elevated: boolean | null;
@@ -17,7 +17,7 @@ export function AdminWarning({ elevated }: AdminWarningProps) {
     try {
       await invoke("relaunch_as_admin");
     } catch (error) {
-      showErrorToast(`管理者として再起動できませんでした: ${formatInvokeError(error)}`);
+      showErrorToast(formatActionError("管理者としての再起動に失敗しました", error));
       setRelaunching(false);
     }
   };
@@ -42,7 +42,7 @@ export function AdminWarning({ elevated }: AdminWarningProps) {
             variant="outline"
             onClick={() => setDismissed(true)}
           >
-            このまま続ける
+            一般権限で続ける
           </Button>
           <Button
             type="button"
@@ -50,7 +50,7 @@ export function AdminWarning({ elevated }: AdminWarningProps) {
             disabled={relaunching}
             onClick={() => void relaunch()}
           >
-            管理者として再起動
+            {relaunching ? "再起動中..." : "管理者として再起動"}
           </Button>
         </>
       }

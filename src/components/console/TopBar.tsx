@@ -81,11 +81,11 @@ export function TopBar({
           <button
             type="button"
             onClick={onRelaunchAdmin}
-            title="クリックして管理者として再起動"
+            title="現在は一般権限です。クリックして管理者として再起動します"
             className="inline-flex h-7 items-center gap-1.5 rounded-md border border-amber-600/30 bg-amber-500/10 px-2 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300"
           >
             <ShieldAlert className="size-3.5" />
-            <span>一般権限</span>
+            <span>管理者で再起動</span>
           </button>
         ) : (
           <span className="px-2 text-xs text-muted-foreground">権限確認中</span>

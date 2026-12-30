@@ -30,7 +30,7 @@ import {
   resolveTargets,
   type RunTarget,
 } from "@/lib/executor";
-import { formatInvokeError, showErrorToast } from "@/lib/invoke";
+import { formatActionError, formatInvokeError, showErrorToast } from "@/lib/invoke";
 import { filterActions, groupActionsByCategory, normalizeSearchText } from "@/lib/search";
 import {
   addAction,
@@ -150,7 +150,7 @@ function App() {
     try {
       await invoke("relaunch_as_admin");
     } catch (error) {
-      showErrorToast(`管理者として再起動できませんでした: ${formatInvokeError(error)}`);
+      showErrorToast(formatActionError("管理者としての再起動に失敗しました", error));
     }
   }, []);
 
@@ -163,7 +163,7 @@ function App() {
   useEffect(() => {
     if (initialSaved && initialSaved.dropped > 0 && !droppedNoticeShown.current) {
       droppedNoticeShown.current = true;
-      toast.message(`前回の選択から対象外の項目を ${initialSaved.dropped} 件除外しました。`);
+      toast.message(`前回の選択から利用できない項目を${initialSaved.dropped}件除外しました。`);
     }
   }, [initialSaved]);
 
@@ -384,9 +384,9 @@ function App() {
                 filteredActions.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/50 px-6 py-12 text-center">
                     <SearchX className="size-6 text-muted-foreground" />
-                    <h2 className="mt-2.5 text-sm font-medium">一致する項目がありません</h2>
+                    <h2 className="mt-2.5 text-sm font-medium">「{query.trim()}」に一致する項目がありません</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      検索語を変更するか、検索をクリアしてカテゴリから選択してください。
+                      別のキーワードで探すか、カテゴリから選んでください。
                     </p>
                     <Button type="button" size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => setQuery("")}>
                       検索をクリア

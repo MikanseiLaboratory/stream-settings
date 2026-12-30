@@ -23,8 +23,17 @@ export function ReviewDialog({
 }: ReviewDialogProps) {
   const ackId = useId();
   const [acknowledged, setAcknowledged] = useState(false);
-  const hasDestructive = targets.some(({ action }) => action.impact === "destructive");
+  const destructiveCount = targets.filter(({ action }) => action.impact === "destructive").length;
+  const hasDestructive = destructiveCount > 0;
   const blocked = targets.some((target) => targetUnavailableReason(target));
+  const confirmLabel =
+    targets.length === 0
+      ? "実行する"
+      : hasDestructive
+        ? destructiveCount === targets.length
+          ? `削除を実行（${targets.length}件）`
+          : `削除を含め${targets.length}件を実行`
+        : `${targets.length}件を実行`;
 
   useEffect(() => {
     if (open) setAcknowledged(false);
@@ -35,7 +44,11 @@ export function ReviewDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="実行内容の確認"
-      description={`${targets.length}件の操作を上から順に実行します。`}
+      description={
+        targets.length === 1
+          ? "以下の操作を実行します。"
+          : `${targets.length}件の操作を上から順に実行します。途中で失敗した項目があっても残りを続行します。`
+      }
       className="max-w-2xl"
       footer={
         <>
@@ -49,7 +62,7 @@ export function ReviewDialog({
             disabled={blocked || (hasDestructive && !acknowledged)}
             onClick={onConfirm}
           >
-            実行する
+            {confirmLabel}
           </Button>
         </>
       }
@@ -58,10 +71,10 @@ export function ReviewDialog({
         <div className="mb-3.5 rounded-md border border-red-600/30 bg-red-500/10 p-3 text-xs">
           <div className="flex items-start gap-2 font-semibold text-red-800 dark:text-red-300">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            <span>取り消しできない操作が含まれています</span>
+            <span>取り消しできない操作が{destructiveCount}件含まれています</span>
           </div>
           <p className="mt-1 pl-5.5 leading-relaxed text-red-800/90 dark:text-red-200/90">
-            削除したデータや設定は元に戻せません。必要に応じて事前にバックアップしてください。
+            削除したデータ・設定・アプリはこのアプリから元に戻せません。必要なファイルや設定は事前にバックアップしてください。
           </p>
           <label htmlFor={ackId} className="mt-2.5 flex cursor-pointer items-start gap-2 pl-5.5 leading-relaxed text-foreground">
             <input
@@ -71,7 +84,7 @@ export function ReviewDialog({
               checked={acknowledged}
               onChange={(event) => setAcknowledged(event.target.checked)}
             />
-            <span>取り消しできない操作が含まれることを確認しました</span>
+            <span>対象を確認し、元に戻せない操作を実行する</span>
           </label>
         </div>
       ) : null}

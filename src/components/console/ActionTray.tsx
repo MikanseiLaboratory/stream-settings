@@ -47,7 +47,14 @@ export function ActionTray({
           <span className="text-xs tabular-nums text-muted-foreground">{entries.length}件</span>
         </div>
         <div className="mt-2.5 flex items-center gap-1.5">
-          <Button type="button" size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={onLoadStandard}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-7 px-2 text-xs"
+            title="配信PC標準の初期選択に戻す"
+            onClick={onLoadStandard}
+          >
             配信PC標準
           </Button>
           <Button
@@ -56,9 +63,10 @@ export function ActionTray({
             variant="outline"
             className="h-7 px-2 text-xs"
             disabled={!hasPrevious}
+            title="前回起動時に保存された選択を読み込む"
             onClick={onLoadPrevious}
           >
-            前回
+            前回の選択
           </Button>
           <Button
             type="button"
@@ -85,7 +93,9 @@ export function ActionTray({
           <ol className="divide-y divide-border/70">
             {entries.map((entry, index) => {
               const action = actionsById[entry.id];
-              const unavailable = Boolean(action && targetUnavailableReason({ entry, action }));
+              const unavailableReason = action
+                ? targetUnavailableReason({ entry, action })
+                : "現在実行できません";
               const label = action ? actionDisplayLabel(action, entry) : entry.id;
               return (
                 <li
@@ -99,9 +109,9 @@ export function ActionTray({
                     <div className="text-xs leading-snug text-foreground" title={label}>
                       {label}
                     </div>
-                    {unavailable ? (
+                    {unavailableReason ? (
                       <div className="mt-0.5 text-[11px] text-amber-800 dark:text-amber-300">
-                        現在実行できません
+                        {unavailableReason}
                       </div>
                     ) : null}
                   </div>
@@ -130,11 +140,11 @@ export function ActionTray({
         {unavailableCount > 0 ? (
           <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            <span>実行できない項目があります。外すか再読み込みしてください。</span>
+            <span>実行できない項目が{unavailableCount}件あります。外すか一覧を再読み込みしてください。</span>
           </p>
         ) : null}
         <Button type="button" className="h-9 w-full text-[13px]" disabled={!canReview} onClick={onReview}>
-          確認して実行
+          {entries.length > 0 ? `実行内容を確認（${entries.length}件）` : "実行内容を確認"}
         </Button>
       </div>
     </aside>

@@ -53,7 +53,7 @@ export async function checkAndApplyUpdate(
       });
       if (!confirmed) {
         if (notifyWhenLatest) {
-          showSuccessToast('更新をキャンセルしました');
+          showSuccessToast('更新を見送りました（次回起動時に再確認します）');
         }
         return { status: 'declined' };
       }
@@ -74,12 +74,12 @@ export async function checkAndApplyUpdate(
       }
     });
 
-    toast.success('更新をインストールしました。再起動します', { id: toastId });
+    toast.success('更新をインストールしました。アプリを再起動します...', { id: toastId });
     await relaunch();
     return { status: 'installed' };
   } catch (error) {
     if (notifyOnError) {
-      showErrorToast(`更新の確認に失敗しました: ${formatInvokeError(error)}`);
+      showErrorToast(`更新に失敗しました: ${formatInvokeError(error)}`);
     }
     return { status: 'error', error };
   }

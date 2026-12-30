@@ -47,7 +47,7 @@ export function DhcpAdapterPanel({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 id="dhcp-panel-heading" className="text-xs font-semibold text-muted-foreground">
-            DHCP設定（ネットワークアダプター）
+            DHCP（自動取得）への切替
           </h2>
           <span
             role="img"
@@ -73,7 +73,7 @@ export function DhcpAdapterPanel({
             onClick={() => onToggleAction(bulkAction, !bulkSelected)}
           >
             {bulkSelected ? <Check className="size-3.5" /> : null}
-            接続中をすべてDHCP
+            {bulkSelected ? "接続中を一括予定済み" : "接続中を一括追加"}
           </Button>
           <Button
             type="button"
@@ -85,7 +85,7 @@ export function DhcpAdapterPanel({
             title="ネットワークアダプター一覧を再読み込み"
           >
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
-            更新
+            再読み込み
           </Button>
         </div>
       </div>
@@ -163,13 +163,18 @@ export function DhcpAdapterPanel({
                     {adapter.dhcp_enabled ? (
                       <span className="text-[11px] text-muted-foreground">設定済み</span>
                     ) : coveredByBulk ? (
-                      <span className="text-[11px] font-medium text-primary">一括対象</span>
+                      <span className="text-[11px] font-medium text-primary">一括予定済み</span>
                     ) : action ? (
                       <Button
                         type="button"
                         size="sm"
                         variant={isSelected ? "default" : "outline"}
                         className="h-7 w-full gap-1 px-2 text-xs"
+                        title={
+                          isSelected
+                            ? `${adapter.name}のDHCP切替を実行予定から外す`
+                            : `${adapter.name}のDHCP切替を実行予定に追加`
+                        }
                         onClick={() => onToggleAction(action, !isSelected)}
                       >
                         {isSelected ? (
@@ -178,7 +183,7 @@ export function DhcpAdapterPanel({
                             予定済み
                           </>
                         ) : (
-                          "DHCPへ切替"
+                          "予定に追加"
                         )}
                       </Button>
                     ) : null}
