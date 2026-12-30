@@ -1,21 +1,15 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { invoke } from "@tauri-apps/api/core"
 import { Button } from "@/components/ui/button"
 import { formatInvokeError, showErrorToast } from "@/lib/invoke"
 
-export function AdminWarning() {
-  const [open, setOpen] = useState(false)
-  const [relaunching, setRelaunching] = useState(false)
+interface AdminWarningProps {
+  elevated: boolean | null
+}
 
-  useEffect(() => {
-    invoke<boolean>("is_elevated")
-      .then((elevated) => {
-        setOpen(!elevated)
-      })
-      .catch(() => {
-        // ブラウザプレビューなど、Tauri 以外では出さない
-      })
-  }, [])
+export function AdminWarning({ elevated }: AdminWarningProps) {
+  const [dismissed, setDismissed] = useState(false)
+  const [relaunching, setRelaunching] = useState(false)
 
   const relaunch = async () => {
     setRelaunching(true)
@@ -27,7 +21,7 @@ export function AdminWarning() {
     }
   }
 
-  if (!open) {
+  if (elevated !== false || dismissed) {
     return null
   }
 
@@ -49,7 +43,7 @@ export function AdminWarning() {
           電源や更新など、多くの設定を変えるには管理者権限が必要です。このまま続けると、一部の操作が失敗することがあります。
         </p>
         <div className="mt-6 flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" onClick={() => setDismissed(true)}>
             閉じる
           </Button>
           <Button type="button" disabled={relaunching} onClick={() => void relaunch()}>

@@ -195,6 +195,16 @@ fn disable_storage_sense() -> Result<(), String> {
 }
 
 #[tauri::command]
+fn apply_registry_tweak(tweak_id: String) -> Result<(), String> {
+    winops::apply_registry_tweak(&tweak_id)
+}
+
+#[tauri::command]
+fn reset_registry_tweak(tweak_id: String) -> Result<(), String> {
+    winops::reset_registry_tweak(&tweak_id)
+}
+
+#[tauri::command]
 async fn install_winget_package(package_id: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || winops::install_winget_package(&package_id))
         .await
@@ -214,6 +224,22 @@ async fn remove_debloat_group(app: tauri::AppHandle, group: String) -> Result<()
     let winget = winops::resolve_winget().ok();
     tauri::async_runtime::spawn_blocking(move || {
         winops::remove_debloat_group(&dir, &group, winget.as_deref())
+    })
+    .await
+    .map_err(|error| format!("不要アプリの削除に失敗しました: {error}"))?
+}
+
+#[tauri::command]
+fn get_debloat_apps() -> Vec<winops::DebloatAppInfo> {
+    winops::debloat_apps()
+}
+
+#[tauri::command]
+async fn remove_debloat_apps(app: tauri::AppHandle, app_ids: Vec<String>) -> Result<(), String> {
+    let dir = debloat_dir(&app)?;
+    let winget = winops::resolve_winget().ok();
+    tauri::async_runtime::spawn_blocking(move || {
+        winops::remove_debloat_apps(&dir, &app_ids, winget.as_deref())
     })
     .await
     .map_err(|error| format!("不要アプリの削除に失敗しました: {error}"))?
@@ -286,9 +312,13 @@ pub fn run() {
             disable_bing_search,
             disable_fast_startup,
             disable_storage_sense,
+            apply_registry_tweak,
+            reset_registry_tweak,
             install_winget_package,
             install_github_app,
-            remove_debloat_group
+            remove_debloat_group,
+            get_debloat_apps,
+            remove_debloat_apps
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

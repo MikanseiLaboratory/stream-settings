@@ -76,12 +76,20 @@ pub fn set_hklm_dword_result(
 }
 
 pub fn set_hkcu_sz(subkey: &str, name: &str, value: &str, operation: &str) -> Result<(), String> {
+    set_sz(HKEY_CURRENT_USER, subkey, name, value, operation)
+}
+
+pub fn set_hklm_sz(subkey: &str, name: &str, value: &str, operation: &str) -> Result<(), String> {
+    set_sz(HKEY_LOCAL_MACHINE, subkey, name, value, operation)
+}
+
+fn set_sz(root: HKEY, subkey: &str, name: &str, value: &str, operation: &str) -> Result<(), String> {
     let data: Vec<u8> = value
         .encode_utf16()
         .chain(std::iter::once(0))
         .flat_map(u16::to_le_bytes)
         .collect();
-    set_value(HKEY_CURRENT_USER, subkey, name, REG_SZ, &data, operation)
+    set_value(root, subkey, name, REG_SZ, &data, operation)
         .map_err(|failure| failure.message)
 }
 
@@ -186,23 +194,30 @@ fn write_failure(operation: &str, status: windows::Win32::Foundation::WIN32_ERRO
 }
 
 pub fn delete_hklm_value(subkey: &str, name: &str, operation: &str) -> Result<(), String> {
+    delete_value(HKEY_LOCAL_MACHINE, subkey, name, operation)
+}
+
+pub fn delete_hkcu_value(subkey: &str, name: &str, operation: &str) -> Result<(), String> {
+    delete_value(HKEY_CURRENT_USER, subkey, name, operation)
+}
+
+fn delete_value(root: HKEY, subkey: &str, name: &str, operation: &str) -> Result<(), String> {
     let subkey: Vec<u16> = subkey.encode_utf16().chain(std::iter::once(0)).collect();
     let name: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
     let mut key = HKEY::default();
 
     let status = unsafe {
-        RegCreateKeyExW(
-            HKEY_LOCAL_MACHINE,
+        RegOpenKeyExW(
+            root,
             windows::core::PCWSTR(subkey.as_ptr()),
-            None,
-            w!(""),
-            REG_OPTION_NON_VOLATILE,
+            Some(0),
             KEY_WRITE,
-            None,
             &mut key,
-            None,
         )
     };
+    if status == ERROR_FILE_NOT_FOUND {
+        return Ok(());
+    }
     if status != ERROR_SUCCESS {
         return Err(from_win32_error(operation, status));
     }
