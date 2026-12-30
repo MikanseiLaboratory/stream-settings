@@ -38,6 +38,9 @@ jobs:
       - name: install frontend dependencies
         run: bun install --frozen-lockfile
 
+      - name: test frontend
+        run: bun run test
+
       - name: build frontend
         run: bun run build
 

@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "https://github.com/Raphire/Win11Debloat",
+    "commit": "8015777d729d02bc698c287143033eed781c436a",
+    "license": "MIT",
+    "note": "Regfiles and Undo definitions were ported to a restricted registry operation schema. When reset is omitted, resetting deletes all keys written by apply. This restores upstream defaults rather than backing up previous values."
+  },
+  "tweaks": [
+    {
+      "id": "prevent_update_auto_reboot",
+      "category": "updates",
+      "label": "サインイン中の更新後自動再起動を防止",
+      "description": "サインイン中の更新適用後に自動で再起動しないよう設定します。",
+      "warning": "更新の配信やインストール自体は停止しません。更新期限に達した場合などは再起動されることがあります。",
+      "restartHint": "再起動後に反映",
+      "recommended": true,
+      "keywords": ["Windows Update"],
+      "apply": [
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "AUOptions", "value": { "dword": 4 } }
+      ]
+    },
+    {
+      "id": "disable_device_auto_app_download",
+      "category": "updates",
+      "label": "デバイス・メーカー製アプリの自動導入を防止",
+      "description": "周辺機器の接続時に入る連携アプリや、PCメーカー製ソフトの自動インストールを無効にします。",
+      "warning": "一部機器では専用ソフトの手動インストールが必要です。盗難防止ソフト等が動作しなくなる場合があります。導入済みアプリは削除されません。",
+      "restartHint": "再起動後に反映",
+      "recommended": true,
+      "keywords": ["OEM", "WPBT"],
+      "apply": [
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata", "name": "PreventDeviceMetadataFromNetwork", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer", "name": "DisableCoInstallers", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager", "name": "DisableWpbtExecution", "value": { "dword": 1 } }
+      ]
+    },
+    {
+      "id": "disable_background_apps",
+      "category": "background",
+      "label": "Storeアプリのバックグラウンド実行を停止",
+      "description": "Microsoft Storeアプリのバックグラウンド実行を無効にし、不要な同期や通知を抑えます。",
+      "warning": "Storeアプリの同期や通知が停止します。OBSやvMixなどのデスクトップアプリ（Win32）は対象外です。",
+      "restartHint": "サインアウトまたは再起動後に反映",
+      "keywords": ["UWP"],
+      "apply": [
+        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "value": { "dword": 1 } },
+        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BackgroundAppGlobalToggle", "value": { "dword": 0 } }
+      ]
+    },
+    {
+      "id": "disable_ai_service_autostart",
+      "category": "privacy",
+      "label": "AIサービスの自動起動を停止",
+      "description": "WindowsのAIサービス（WSAIFabricSvc）のスタートアップを手動に変更します。",
+      "warning": "AI機能自体を削除するものではありません。CopilotやRecallを無効化済みでも、バックグラウンドサービスの自動起動を抑えられます。",
+      "restartHint": "再起動後に反映",
+      "apply": [
+        { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc", "name": "Start", "existing": true, "value": { "dword": 3 } }
+      ],
+      "reset": [
+        { "hive": "hklm", "key": "SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc", "name": "Start", "existing": true, "value": { "dword": 2 } }
+      ]
+    },
+    {
+      "id": "disable_edge_startup",
+      "category": "browsers",
+      "label": "Edgeの常駐とスタートアップブーストを停止",
+      "description": "Edgeのスタートアップブーストと終了後のバックグラウンド実行を無効にします。",
+      "warning": "Edgeの初回起動がわずかに遅くなる場合があります。全ユーザーに適用されます。",
+      "restartHint": "Edge再起動後に反映",
+      "recommended": true,
+      "apply": [
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "StartupBoostEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BackgroundModeEnabled", "value": { "dword": 0 } }
+      ]
+    },
+    {
+      "id": "disable_edge_ai",
+      "category": "browsers",
+      "label": "EdgeのAI・Copilot機能を停止",
+      "description": "Edgeのサイドバー・Copilot・AI提案など、ブラウザ内のAI機能を無効にします。",
+      "warning": "Edgeの設定画面に「組織によって管理されています」と表示される場合があります。今後の更新で仕様が変わることがあります。",
+      "restartHint": "Edge再起動後に反映",
+      "apply": [
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotCDPPageContext", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotPageContext", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "HubsSidebarEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "Microsoft365CopilotChatIconEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeEntraCopilotPageContext", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeHistoryAISearchEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "ComposeInlineEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "GenAILocalFoundationalModelSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "NewTabPageBingChatEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BuiltInAIAPIsEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "AIGenThemesEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "ShareBrowsingHistoryWithCopilotSearchAllowed", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotCoworkToolActionsEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotAddressBarSuggestionsEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "CopilotNewTabPageEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "M365LinksAutoOpenCopilotEnabled", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "RemixAvailability", "value": { "dword": 0 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BlueprintGWAAvailability", "value": { "dword": 0 } }
+      ]
+    },
+    {
+      "id": "disable_chrome_ai",
+      "category": "browsers",
+      "label": "ChromeのAI・入力支援機能を停止",
+      "description": "Gemini・文章作成支援・AI履歴検索・入力予測など、ChromeのAI機能を無効にします。",
+      "warning": "入力予測や履歴検索などの一部機能も使えなくなります。設定画面に「組織によって管理されています」と表示される場合があります。",
+      "restartHint": "Chrome再起動後に反映",
+      "apply": [
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AIModeSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "AutofillPredictionSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "ChromeSuggestionsSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "CreateThemesSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "DevToolsGenAiSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "FindAndFillWithGeminiSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GeminiSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GeminiSparkSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "GenAILocalFoundationalModelSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "HelpMeWriteSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "HistorySearchSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "SearchContentSharingSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "SmartTabSharingSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "TabCompareSettings", "value": { "dword": 2 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "ThirdPartyAiChatSettings", "value": { "dword": 1 } },
+        { "hive": "hklm", "key": "SOFTWARE\\Policies\\Google\\Chrome", "name": "VoiceTypingSettings", "value": { "dword": 2 } }
+      ]
+    },
+    {
+      "id": "disable_mouse_acceleration",
+      "category": "input",
+      "label": "マウスのポインター加速を無効化",
+      "description": "「ポインターの精度を高める」（マウス加速）を無効にします。",
+      "warning": "ポインターの操作感が変わります。サインアウト後に反映されます。",
+      "restartHint": "サインアウト後に反映",
+      "recommended": true,
+      "apply": [
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseSpeed", "value": { "sz": "0" } },
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseThreshold1", "value": { "sz": "0" } },
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseThreshold2", "value": { "sz": "0" } }
+      ],
+      "reset": [
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseSpeed", "value": { "sz": "1" } },
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseThreshold1", "value": { "sz": "6" } },
+        { "hive": "hkcu", "key": "Control Panel\\Mouse", "name": "MouseThreshold2", "value": { "sz": "10" } }
+      ]
+    },
+    {
+      "id": "enable_end_task",
+      "category": "input",
+      "label": "タスクバーに「タスクの終了」を追加",
+      "description": "タスクバーの右クリックメニューに「タスクの終了」を追加し、応答しないアプリをすぐ終了できるようにします。",
+      "warning": "右クリックからアプリを強制終了できるようになります。未保存のデータは失われる場合があります。",
+      "restartHint": "エクスプローラー再起動後に反映",
+      "recommended": true,
+      "keywords": ["復旧"],
+      "apply": [
+        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "value": { "dword": 1 } }
+      ],
+      "reset": [
+        { "hive": "hkcu", "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "value": { "dword": 0 } }
+      ]
+    }
+  ]
+}

@@ -1,468 +1,698 @@
 {
   "source": "Excerpted from https://github.com/Raphire/Win11Debloat Config/Apps.json (MIT)",
+  "sourceCommit": "8015777d729d02bc698c287143033eed781c436a",
+  "localizedSource": "https://github.com/Raphire/Win11Debloat Config/Languages/ja-JP/Apps.json (8015777d729d02bc698c287143033eed781c436a, MIT)",
   "groups": {
     "default": [
       {
         "id": "Clipchamp.Clipchamp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft Clipchamp",
+        "description": "動画の作成と編集、トリミング、字幕や音声の追加"
       },
       {
         "id": "Microsoft.3DBuilder",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "3D Builder",
+        "description": "基本的な 3D モデリング ソフトウェアです (提供終了)"
       },
       {
         "id": "Microsoft.549981C3F5F10",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Cortana",
+        "description": "Microsoft Cortana 音声アシスタントです (提供終了)"
       },
       {
         "id": "Microsoft.BingFinance",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "マネー",
+        "description": "Microsoft の金融ニュースと市場追跡アプリです"
       },
       {
         "id": "Microsoft.BingFoodAndDrink",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "MSN フード & レシピ",
+        "description": "レシピと料理ニュースです (提供終了)"
       },
       {
         "id": "Microsoft.BingHealthAndFitness",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "MSN ヘルスケア & フィットネス",
+        "description": "健康・フィットネスの記録とニュースです (提供終了)"
       },
       {
         "id": "Microsoft.BingNews",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "ニュース",
+        "description": "個人向けニュース フィードと速報通知"
       },
       {
         "id": "Microsoft.BingSports",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "MSN スポーツ",
+        "description": "スポーツ ニュースとスコアです (提供終了)"
       },
       {
         "id": "Microsoft.BingTranslator",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft Translator",
+        "description": "Microsoft の Windows 向け翻訳アプリです (提供終了)"
       },
       {
         "id": "Microsoft.BingTravel",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "MSN トラベル",
+        "description": "旅行計画と旅行ニュースです (提供終了)"
       },
       {
         "id": "Microsoft.BingWeather",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "天気",
+        "description": "Microsoft の天気予報アプリです"
       },
       {
         "id": "XP9CXNGPPJ97XX",
-        "method": "WinGet"
+        "method": "WinGet",
+        "displayName": "Microsoft Copilot",
+        "description": "質問への回答、文章の作成、画像の生成を行う AI アシスタント"
       },
       {
         "id": "Microsoft.Windows.AIHub",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Copilot+ AI Hub",
+        "description": "Copilot+ PC 向けの AI 機能やアプリを紹介"
       },
       {
         "id": "Microsoft.PCManager",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "PC Manager",
+        "description": "Microsoft PC Manager のシステム最適化ツール（プリインストール対象）"
       },
       {
         "id": "Microsoft.Getstarted",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "ヒント",
+        "description": "Windows の機能を使うためのヒントやガイド (非推奨)"
       },
       {
         "id": "Microsoft.Messaging",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "オペレーター メッセージ",
+        "description": "携帯通信対応 PC でデータ プランや請求に関する SMS を受信（送信は不可）"
       },
       {
         "id": "Microsoft.Microsoft3DViewer",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "3D ビューアー",
+        "description": "3D モデル用のビューアーです (提供終了)"
       },
       {
         "id": "Microsoft.MicrosoftJournal",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "ジャーナル",
+        "description": "デジタル ペンで手書きのメモやスケッチを作成"
       },
       {
         "id": "Microsoft.MicrosoftOfficeHub",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft 365 Copilot",
+        "description": "AI チャット、コンテンツ作成、ファイル検索、Microsoft 365 アプリへのアクセス"
       },
       {
         "id": "Microsoft.MicrosoftPowerBIForWindows",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Power BI",
+        "description": "ビジネス分析サービスのクライアントです (提供終了)"
       },
       {
         "id": "Microsoft.MicrosoftSolitaireCollection",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Solitaire & Casual Games",
+        "description": "ソリティア カード ゲームのコレクションです"
       },
       {
         "id": "Microsoft.MicrosoftStickyNotes",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "付箋",
+        "description": "デスクトップにメモを作成し、デバイス間で同期"
       },
       {
         "id": "Microsoft.MixedReality.Portal",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Mixed Reality ポータル",
+        "description": "Windows Mixed Reality ヘッドセット用ポータルです (非推奨)"
       },
       {
         "id": "Microsoft.NetworkSpeedTest",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Network Speed Test",
+        "description": "ダウンロード速度、アップロード速度、ネットワークの遅延を測定"
       },
       {
         "id": "Microsoft.News",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft News（旧版）",
+        "description": "Windows向け旧ニュースアプリ"
       },
       {
         "id": "Microsoft.Office.OneNote",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "OneNote for Windows 10",
+        "description": "デジタル ノート アプリです (ユニバーサル Windows プラットフォーム版、サポート終了)"
       },
       {
         "id": "Microsoft.Office.Sway",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Sway",
+        "description": "対話型のプレゼンテーション、レポート、ストーリーを作成して共有"
       },
       {
         "id": "Microsoft.OneConnect",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "モバイル通信プラン",
+        "description": "対応する SIM を搭載した互換 PC 向けのモバイル データ プランを選択"
       },
       {
         "id": "Microsoft.Print3D",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Print 3D",
+        "description": "3D モデルを印刷用に準備 (非推奨)"
       },
       {
         "id": "Microsoft.PowerAutomateDesktop",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Power Automate",
+        "description": "デスクトップ フローで PC の繰り返し作業を自動化"
       },
       {
         "id": "Microsoft.SkypeApp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Skype",
+        "description": "Skype 通信アプリ、ユニバーサル Windows プラットフォーム版です (提供終了)"
       },
       {
         "id": "Microsoft.Todos",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft To Do",
+        "description": "To-Do リストおよびタスク管理アプリです"
       },
       {
         "id": "Microsoft.Windows.DevHome",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Dev Home",
+        "description": "開発者向けダッシュボードおよびツール構成ユーティリティです (提供終了)"
       },
       {
         "id": "Microsoft.WindowsAlarms",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "クロック",
+        "description": "アラーム、タイマー、ストップウォッチ、フォーカス セッション用のアプリです"
       },
       {
         "id": "Microsoft.WindowsFeedbackHub",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "フィードバック Hub",
+        "description": "Windows に関するフィードバックを Microsoft に送信するためのアプリです"
       },
       {
         "id": "Microsoft.WindowsMaps",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "マップ",
+        "description": "マップおよびナビゲーション アプリです (提供終了)"
       },
       {
         "id": "Microsoft.WindowsSoundRecorder",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "サウンド レコーダー",
+        "description": "マイクから音声を録音して再生"
       },
       {
         "id": "Microsoft.XboxApp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox 本体コンパニオン",
+        "description": "以前の Xbox 本体コンパニオン アプリです (提供終了)"
       },
       {
         "id": "Microsoft.ZuneVideo",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "映画 & テレビ",
+        "description": "購入済みの動画コンテンツを再生するアプリです (新規のレンタルと購入は終了しました)"
       },
       {
         "id": "MicrosoftCorporationII.MicrosoftFamily",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Family",
+        "description": "家族のスクリーン タイム、コンテンツ フィルター、アクティビティ レポートを管理するためのアプリです"
       },
       {
         "id": "MicrosoftCorporationII.QuickAssist",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "クイック アシスト",
+        "description": "PC の問題解決のための画面共有とリモート操作"
       },
       {
         "id": "MicrosoftTeams",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft Teams (Old)",
+        "description": "個人用のチャットや通話に対応する旧 Teams アプリ"
       },
       {
         "id": "MSTeams",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Microsoft Teams (New)",
+        "description": "職場、学校、個人用アカウントでのチャット、通話、会議"
       },
       {
         "id": "ACGMediaPlayer",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "ACG プレイヤー",
+        "description": "字幕付きのローカル音声・動画再生と DLNA ストリーミング"
       },
       {
         "id": "ActiproSoftwareLLC",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Actipro アプリ (Code Writer)",
+        "description": "テキスト・コード エディター Code Writer などの Actipro アプリ"
       },
       {
         "id": "AdobeSystemsIncorporated.AdobePhotoshopExpress",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Adobe Express Photos",
+        "description": "写真の編集、オブジェクトや背景の削除、スクリーンショットへの注釈"
       },
       {
         "id": "Amazon.com.Amazon",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Amazon",
+        "description": "Amazon ショッピング アプリです"
       },
       {
         "id": "AmazonVideo.PrimeVideo",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Prime Video",
+        "description": "Amazon Prime Video ストリーミング サービス アプリです"
       },
       {
         "id": "Asphalt8Airborne",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "アスファルト8：Airborne",
+        "description": "車やバイクで競うマルチプレイヤー対応のアーケード レース"
       },
       {
         "id": "AutodeskSketchBook",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Autodesk SketchBook",
+        "description": "Autodesk の旧描画・スケッチ アプリ (サポート終了)"
       },
       {
         "id": "CaesarsSlotsFreeCasino",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Caesars Casino - Casino Slots Game",
+        "description": "カジノ スロット マシン ゲームです"
       },
       {
         "id": "COOKINGFEVER",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Cooking Fever",
+        "description": "料理を提供し、レストランで時間を管理するゲーム"
       },
       {
         "id": "CyberLinkMediaSuiteEssentials",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "CyberLink Media Suite",
+        "description": "マルチメディアソフト一式（OEMプリインストール対象）"
       },
       {
         "id": "DisneyMagicKingdoms",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "ディズニー：マジック キングダムズ",
+        "description": "ディズニー テーマ パーク建設ゲームです"
       },
       {
         "id": "Disney.37853FC22B2CE",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Disney+",
+        "description": "Disney+ ストリーミング サービス アプリです"
       },
       {
         "id": "DrawboardPDF",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Drawboard PDF",
+        "description": "ペン、タッチ、マウスで PDF 文書を表示、編集、注釈"
       },
       {
         "id": "Duolingo-LearnLanguagesforFree",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Duolingo",
+        "description": "言語学習アプリです"
       },
       {
         "id": "EclipseManager",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "EclipseManager",
+        "description": "Windowsプリインストール関連の不要コンポーネント"
       },
       {
         "id": "FACEBOOK.FACEBOOK",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Facebook",
+        "description": "Facebook ソーシャル メディア アプリです"
       },
       {
         "id": "FarmVille2CountryEscape",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "FarmVille 2: Country Escape",
+        "description": "農場シミュレーション ゲームです"
       },
       {
         "id": "Flipboard",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Flipboard",
+        "description": "雑誌スタイルのニュースおよびソーシャル ネットワーク アグリゲーターです"
       },
       {
         "id": "HiddenCity",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Hidden City: アイテム探しアドベンチャー",
+        "description": "アイテム探しパズル アドベンチャー ゲームです"
       },
       {
         "id": "HULULLC.HULUPLUS",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Hulu",
+        "description": "Hulu ストリーミング サービス アプリです"
       },
       {
         "id": "iHeartRadio",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "iHeart: Radio, Music, Podcasts",
+        "description": "ライブ ラジオ、音楽、ポッドキャストを再生"
       },
       {
         "id": "Facebook.Instagram",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Instagram",
+        "description": "Instagram ソーシャル メディア アプリです"
       },
       {
         "id": "king.com.BubbleWitch3Saga",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "バブルウィッチ3",
+        "description": "魔法のチャレンジに挑むバブル シューティング パズル"
       },
       {
         "id": "king.com.CandyCrushSaga",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Candy Crush Saga",
+        "description": "キャンディーを 3 つそろえるパズル ゲーム"
       },
       {
         "id": "king.com.CandyCrushSodaSaga",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Candy Crush Soda Saga",
+        "description": "ソーダをテーマにしたステージやモードでキャンディーを 3 つそろえるパズル"
       },
       {
         "id": "LinkedInforWindows",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "LinkedIn",
+        "description": "LinkedIn ビジネス SNS アプリです"
       },
       {
         "id": "MarchofEmpires",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "March of Empires",
+        "description": "ストラテジー ゲームです"
       },
       {
         "id": "4DF9E0F8.Netflix",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Netflix",
+        "description": "Netflix ストリーミング サービス アプリです"
       },
       {
         "id": "NYTCrossword",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "NYT Crossword",
+        "description": "New York Times のクロスワード パズル アプリです"
       },
       {
         "id": "OneCalendar",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "One Calendar",
+        "description": "複数アカウントの予定表をまとめて表示・管理"
       },
       {
         "id": "PandoraMediaInc",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Pandora",
+        "description": "Pandora 音楽ストリーミング アプリです"
       },
       {
         "id": "PhototasticCollage",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Phototastic Collage",
+        "description": "写真コラージュ作成アプリです"
       },
       {
         "id": "PicsArt-PhotoStudio",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Picsart - Photo Studio",
+        "description": "写真編集およびクリエイティブ アプリです"
       },
       {
         "id": "PolarrPhotoEditorAcademicEdition",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Polarr Pro Photo Editor",
+        "description": "フィルター、色調整、部分的なマスクで写真を編集"
       },
       {
         "id": "flaregamesGmbH.RoyalRevolt",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Royal Revolt! / Royal Revolt 2",
+        "description": "部隊を率い、呪文を使って城を攻略するアクション ストラテジー"
       },
       {
         "id": "Sidia.LiveWallpaper",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Samsung Live Wallpaper",
+        "description": "Samsung Galaxy Book 向けの静止画・アニメーション壁紙"
       },
       {
         "id": "SlingTV",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Sling TV",
+        "description": "ライブ TV ストリーミング サービス アプリです"
       },
       {
         "id": "SpotifyAB.SpotifyMusic",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Spotify",
+        "description": "音楽やポッドキャストを再生し、プレイリストを管理"
       },
       {
         "id": "BytedancePte.Ltd.TikTok",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "TikTok",
+        "description": "TikTok ショート動画アプリです"
       },
       {
         "id": "TuneInRadio",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "TuneIn Radio",
+        "description": "ライブ ラジオ、スポーツ、ニュース、ポッドキャストを再生"
       },
       {
         "id": "WinZipUniversal",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "WinZip Universal",
+        "description": "ファイル圧縮・展開ユーティリティです (ユニバーサル Windows プラットフォーム版)"
       }
     ],
     "gaming": [
       {
         "id": "Microsoft.XboxApp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox 本体コンパニオン",
+        "description": "以前の Xbox 本体コンパニオン アプリです (提供終了)"
       },
       {
         "id": "Microsoft.GamingApp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "XBOX",
+        "description": "Windows 向け Xbox ゲーム アプリです。一部の PC ゲームのインストールに必要です"
       },
       {
         "id": "Microsoft.Xbox.TCUI",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox Live (TCUI)",
+        "description": "ゲーム内の Xbox プロフィール カード、招待、その他の Xbox 画面を提供"
       },
       {
         "id": "Microsoft.XboxGameOverlay",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox Game Overlay",
+        "description": "Xbox Game Bar の一部であるゲーム内オーバーレイ。このアプリは一部のゲームで必要です。警告: このアプリをアンインストールすると、特定の最新プロセッサを搭載した PC でゲームのパフォーマンスが低下する場合があります。"
       },
       {
         "id": "Microsoft.XboxGamingOverlay",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Game Bar",
+        "description": "ゲーム内オーバーレイと Xbox サービスとの連携を提供するアプリ。このアプリは一部のゲームで必要です。警告: このアプリをアンインストールすると、特定の最新プロセッサを搭載した PC でゲームのパフォーマンスが低下する場合があります。"
       },
       {
         "id": "Microsoft.XboxIdentityProvider",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox Identity Provider",
+        "description": "Xbox サインイン フレームワークです。一部のゲームや Xbox サービスに必要です"
       },
       {
         "id": "Microsoft.XboxSpeechToTextOverlay",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Xbox Speech To Text",
+        "description": "対応ゲームのチャットで音声とテキストを相互変換。警告: 削除後にこの Windows コンポーネントを再インストールするのは難しい場合があります"
       }
     ],
     "hp": [
       {
         "id": "AD2F1837.HPAIExperienceCenter",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP AI Experience Center",
+        "description": "一部の HP AI PC にプレインストールされる HP アプリ"
       },
       {
         "id": "AD2F1837.HPConnectedMusic",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Connected Music",
+        "description": "ローカル音楽、iTunes ライブラリ、ストリーミング サービス向けの旧 HP アプリ"
       },
       {
         "id": "AD2F1837.HPConnectedPhotopoweredbySnapfish",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Connected Photo",
+        "description": "写真の同期、Snapfish での共有、プリント注文に対応する旧 HP アプリ"
       },
       {
         "id": "AD2F1837.HPDesktopSupportUtilities",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Desktop Support Utilities",
+        "description": "HP PC のモデル、シリアル番号、BIOS 情報を表示"
       },
       {
         "id": "AD2F1837.HPEasyClean",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Easy Clean",
+        "description": "清掃のために入力デバイスを一時的に無効にします"
       },
       {
         "id": "AD2F1837.HPFileViewer",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP File Viewer",
+        "description": "HP のファイル ビューアー（対応形式は未確認）"
       },
       {
         "id": "AD2F1837.HPJumpStarts",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP JumpStarts",
+        "description": "HP PC のセットアップ、製品登録、アプリのおすすめ"
       },
       {
         "id": "AD2F1837.HPPCHardwareDiagnosticsWindows",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP PC Hardware Diagnostics Windows",
+        "description": "メモリやストレージなどの PC ハードウェアをテストして故障を診断"
       },
       {
         "id": "AD2F1837.HPPowerManager",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Power Manager",
+        "description": "対応する HP ノート PC のバッテリ状態の確認と充電設定の管理"
       },
       {
         "id": "AD2F1837.HPPrinterControl",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Smart",
+        "description": "対応する HP プリンターでの印刷、スキャン、プリンター管理"
       },
       {
         "id": "AD2F1837.HPPrivacySettings",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP PC Privacy Settings",
+        "description": "HP アプリのプライバシーとデータ共有の設定を管理"
       },
       {
         "id": "AD2F1837.HPQuickDrop",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP QuickDrop",
+        "description": "デバイス間で素早くファイルを転送するための HP OEM ソフトウェアです (提供終了)"
       },
       {
         "id": "AD2F1837.HPQuickTouch",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP QuickTouch",
+        "description": "HP QuickTouch コンポーネント（詳細な機能は未確認）"
       },
       {
         "id": "AD2F1837.HPRegistration",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Registration",
+        "description": "製品登録用の HP OEM ソフトウェアです"
       },
       {
         "id": "AD2F1837.HPSupportAssistant",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Support Assistant",
+        "description": "サポート、アップデート、トラブルシューティング用の HP OEM ソフトウェアです"
       },
       {
         "id": "AD2F1837.HPSureShieldAI",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Sure Shield AI",
+        "description": "HP のユーティリティ（詳細な機能は未確認）"
       },
       {
         "id": "AD2F1837.HPSystemInformation",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP System Information",
+        "description": "HP PC のモデル、シリアル番号、BIOS 情報を表示"
       },
       {
         "id": "AD2F1837.HPWelcome",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP Welcome",
+        "description": "HP のようこそ・サポート アプリ"
       },
       {
         "id": "AD2F1837.HPWorkWell",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP WorkWell",
+        "description": "休憩のリマインダー、ストレッチ、健康的な PC 利用のヒント (サポート終了)"
       },
       {
         "id": "AD2F1837.myHP",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "HP",
+        "description": "対応デバイスでの HP デバイス設定、サポート、プリンター機能"
       }
     ],
     "widgets": [
       {
         "id": "Microsoft.StartExperiencesApp",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Start Experiences App",
+        "description": "このアプリは Windows ウィジェットの「マイ フィード」機能を提供します"
       },
       {
         "id": "MicrosoftWindows.Client.WebExperience",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Windows ウィジェット",
+        "description": "Microsoft Store を通じてウィジェットなどの特定の機能を提供および更新するのに役立ちます"
       },
       {
         "id": "Microsoft.WidgetsPlatformRuntime",
-        "method": "Appx"
+        "method": "Appx",
+        "displayName": "Widgets Platform Runtime",
+        "description": "Windows ウィジェットが動作するために必要なランタイムです"
       }
     ]
   }

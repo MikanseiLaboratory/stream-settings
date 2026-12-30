@@ -15,6 +15,7 @@ mod power;
 mod process;
 mod purge;
 mod registry;
+mod registry_tweaks;
 mod shell;
 mod sound;
 mod sticky_keys;
@@ -26,9 +27,9 @@ mod smoke;
 
 pub use admin::{is_elevated, relaunch_as_admin};
 pub use debloat::{
-    disable_bing_search, disable_copilot, disable_fast_startup, disable_recall_and_click_to_do,
-    disable_storage_sense, disable_suggestions, disable_telemetry, disable_widgets,
-    remove_debloat_group,
+    DebloatAppInfo, debloat_apps, disable_bing_search, disable_copilot, disable_fast_startup,
+    disable_recall_and_click_to_do, disable_storage_sense, disable_suggestions, disable_telemetry,
+    disable_widgets, remove_debloat_apps, remove_debloat_group,
 };
 pub use desktop::{
     disable_aero, hide_desktop_icons_and_taskbar, restore_aero, restore_desktop_icons_and_taskbar,
@@ -48,6 +49,7 @@ pub use power::change_power_settings;
 pub use process::logout_discord;
 pub use purge::{purge_obs_settings, purge_vmix_settings, reset_vmix_registration};
 pub use registry::disable_windows_notifications;
+pub use registry_tweaks::{apply_registry_tweak, reset_registry_tweak};
 pub use shell::logout_chrome;
 pub use sound::{disable_call_ducking, set_no_sounds_scheme};
 pub use sticky_keys::disable_sticky_keys;

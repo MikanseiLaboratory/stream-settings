@@ -1,8 +1,9 @@
+use std::collections::HashSet;
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Output};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -58,6 +59,19 @@ struct CatalogGroups {
 struct AppEntry {
     id: String,
     method: String,
+    #[serde(rename = "displayName")]
+    display_name: String,
+    description: String,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DebloatAppInfo {
+    pub id: String,
+    pub method: String,
+    pub display_name: String,
+    pub description: String,
+    pub group: String,
 }
 
 pub fn disable_telemetry() -> Result<(), String> {
@@ -333,11 +347,84 @@ pub fn disable_storage_sense() -> Result<(), String> {
     )
 }
 
+pub fn debloat_apps() -> Vec<DebloatAppInfo> {
+    let catalog = catalog();
+    let groups = [
+        ("default", &catalog.groups.default),
+        ("gaming", &catalog.groups.gaming),
+        ("hp", &catalog.groups.hp),
+        ("widgets", &catalog.groups.widgets),
+    ];
+    groups
+        .into_iter()
+        .flat_map(|(group, apps)| {
+            apps.iter().map(move |app| DebloatAppInfo {
+                id: app.id.clone(),
+                method: app.method.clone(),
+                display_name: app.display_name.clone(),
+                description: app.description.clone(),
+                group: group.to_string(),
+            })
+        })
+        .collect()
+}
+
 pub fn remove_debloat_group(dir: &Path, group: &str, winget: Option<&Path>) -> Result<(), String> {
     if !DEBLOAT_GROUPS.contains(&group) {
         return Err(format!("{APP_REMOVAL_OPERATION}: 対象外のグループです。"));
     }
+    run_removal_script(dir, &["-Group", group], winget)
+}
 
+pub fn remove_debloat_apps(
+    dir: &Path,
+    app_ids: &[String],
+    winget: Option<&Path>,
+) -> Result<(), String> {
+    let catalog = catalog();
+    let selected = selected_apps(&catalog, app_ids)?;
+    let selected_ids: Vec<&str> = selected.iter().map(|app| app.id.as_str()).collect();
+    let ids_json = serde_json::to_string(&selected_ids)
+        .map_err(|error| format!("{APP_REMOVAL_OPERATION}: {error}"))?;
+    run_removal_script(dir, &["-AppIdsJson", &ids_json], winget)
+}
+
+fn selected_apps<'a>(
+    catalog: &'a Catalog,
+    app_ids: &[String],
+) -> Result<Vec<&'a AppEntry>, String> {
+    let all = catalog
+        .groups
+        .default
+        .iter()
+        .chain(catalog.groups.gaming.iter())
+        .chain(catalog.groups.hp.iter())
+        .chain(catalog.groups.widgets.iter());
+    let mut seen = HashSet::new();
+    let mut selected = Vec::new();
+
+    for id in app_ids {
+        if !seen.insert(id.as_str()) {
+            continue;
+        }
+        let app = all
+            .clone()
+            .find(|app| app.id.as_str() == id.as_str())
+            .ok_or_else(|| format!("{APP_REMOVAL_OPERATION}: 対象外のアプリが含まれています。"))?;
+        selected.push(app);
+    }
+
+    if selected.is_empty() {
+        return Err(format!("{APP_REMOVAL_OPERATION}: 削除するアプリを選択してください。"));
+    }
+    Ok(selected)
+}
+
+fn run_removal_script(
+    dir: &Path,
+    selection_args: &[&str],
+    winget: Option<&Path>,
+) -> Result<(), String> {
     let script = dir.join("remove-apps.ps1");
     let catalog = dir.join("apps.json");
     if !script.is_file() || !catalog.is_file() {
@@ -354,9 +441,8 @@ pub fn remove_debloat_group(dir: &Path, group: &str, winget: Option<&Path>) -> R
             &script.to_string_lossy(),
             "-Catalog",
             &catalog.to_string_lossy(),
-            "-Group",
-            group,
         ])
+        .args(selection_args)
         .creation_flags(CREATE_NO_WINDOW);
     if let Some(winget) = winget {
         command.args(["-WingetPath", &winget.to_string_lossy()]);
@@ -561,5 +647,65 @@ mod tests {
             .any(|app| app.id == "AD2F1837.HPSupportAssistant"));
         assert!(!catalog.groups.hp.is_empty());
         assert_eq!(DEBLOAT_GROUPS, ["default", "gaming", "hp", "widgets"]);
+    }
+
+    #[test]
+    fn bundled_apps_have_japanese_names_and_descriptions() {
+        let catalog = catalog();
+        assert_eq!(catalog.groups.default.len(), 84);
+        let all = catalog
+            .groups
+            .default
+            .iter()
+            .chain(catalog.groups.gaming.iter())
+            .chain(catalog.groups.hp.iter())
+            .chain(catalog.groups.widgets.iter());
+        for app in all {
+            assert!(!app.display_name.trim().is_empty(), "{} has no name", app.id);
+            assert!(!app.description.trim().is_empty(), "{} has no description", app.id);
+        }
+        let clipchamp = catalog
+            .groups
+            .default
+            .iter()
+            .find(|app| app.id == "Clipchamp.Clipchamp")
+            .unwrap();
+        assert_eq!(clipchamp.display_name, "Microsoft Clipchamp");
+        assert!(clipchamp.description.contains("動画"));
+    }
+
+    #[test]
+    fn app_info_lists_all_groups_with_their_labels() {
+        let apps = debloat_apps();
+        assert_eq!(apps.len(), 114);
+        assert_eq!(
+            apps.iter().filter(|app| app.group == "default").count(),
+            84
+        );
+        assert!(apps.iter().any(|app| {
+            app.id == "Microsoft.BingNews" && app.display_name == "ニュース"
+        }));
+        assert!(apps.iter().any(|app| app.group == "widgets"));
+    }
+
+    #[test]
+    fn individual_app_selection_only_accepts_bundled_ids() {
+        let catalog = catalog();
+        let selected = selected_apps(
+            &catalog,
+            &[
+                "Microsoft.BingNews".to_string(),
+                "Microsoft.BingNews".to_string(),
+                "Clipchamp.Clipchamp".to_string(),
+            ],
+        )
+        .unwrap();
+        assert_eq!(selected.len(), 2);
+        assert_eq!(selected[0].id, "Microsoft.BingNews");
+        assert_eq!(selected[1].id, "Clipchamp.Clipchamp");
+
+        let error = selected_apps(&catalog, &["Microsoft.Edge".to_string()]).unwrap_err();
+        assert!(error.contains("対象外"));
+        assert!(selected_apps(&catalog, &[]).unwrap_err().contains("選択"));
     }
 }

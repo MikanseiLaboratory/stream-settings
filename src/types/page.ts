@@ -1,1 +1,0 @@
-export type Page = 'setup' | 'network' | 'cleanup' | 'install' | 'settings' | 'about'; 

@@ -4,8 +4,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$Catalog,
-    [Parameter(Mandatory = $true)]
     [string]$Group,
+    [string]$AppIdsJson,
     [string]$WingetPath
 )
 
@@ -18,9 +18,49 @@ if (-not (Test-Path -LiteralPath $Catalog)) {
 }
 
 $data = Get-Content -LiteralPath $Catalog -Raw | ConvertFrom-Json
-$apps = @($data.groups.$Group)
-if ($apps.Count -eq 0 -or $null -eq $apps[0].id) {
-    Write-Error "Unknown app group: $Group"
+$apps = @()
+
+if (-not [string]::IsNullOrWhiteSpace($AppIdsJson)) {
+    try {
+        $requested = @($AppIdsJson | ConvertFrom-Json)
+    }
+    catch {
+        Write-Error "Invalid app id list: $($_.Exception.Message)"
+        exit 1
+    }
+    $requested = @(
+        $requested |
+            ForEach-Object { [string]$_ } |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+            Select-Object -Unique
+    )
+    if ($requested.Count -eq 0) {
+        Write-Error "No apps were selected."
+        exit 1
+    }
+
+    $allApps = @()
+    foreach ($groupProperty in $data.groups.PSObject.Properties) {
+        $allApps += @($groupProperty.Value)
+    }
+    foreach ($requestedId in $requested) {
+        $match = @($allApps | Where-Object { [string]$_.id -eq $requestedId } | Select-Object -First 1)
+        if ($match.Count -eq 0) {
+            Write-Error "Unknown app id: $requestedId"
+            exit 1
+        }
+        $apps += $match[0]
+    }
+}
+elseif (-not [string]::IsNullOrWhiteSpace($Group)) {
+    $apps = @($data.groups.$Group)
+    if ($apps.Count -eq 0 -or $null -eq $apps[0].id) {
+        Write-Error "Unknown app group: $Group"
+        exit 1
+    }
+}
+else {
+    Write-Error "Specify either Group or AppIdsJson."
     exit 1
 }
 
