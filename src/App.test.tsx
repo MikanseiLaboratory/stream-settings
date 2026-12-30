@@ -99,7 +99,7 @@ describe("one-page console", () => {
 
     await user.click(screen.getByRole("button", { name: "入力と操作" }));
     await user.click(
-      screen.getByRole("checkbox", { name: "固定キーを無効化を実行候補に追加" }),
+      screen.getByRole("checkbox", { name: "固定キー機能を無効化" }),
     );
     expect(mockInvoke).not.toHaveBeenCalledWith("disable_sticky_keys", undefined);
 
@@ -107,7 +107,7 @@ describe("one-page console", () => {
     await user.click(reviewButtons[0]);
     const review = await screen.findByRole("dialog");
     expect(within(review).getByText("実行内容の確認")).toBeInTheDocument();
-    expect(within(review).getByText("固定キーを無効化")).toBeInTheDocument();
+    expect(within(review).getByText("固定キー機能を無効化")).toBeInTheDocument();
     expect(mockInvoke).not.toHaveBeenCalledWith("disable_sticky_keys", undefined);
 
     await user.click(within(review).getByRole("button", { name: "実行する" }));
@@ -127,17 +127,17 @@ describe("one-page console", () => {
     await user.click(screen.getByRole("button", { name: "電源とシステム" }));
 
     await user.click(
-      screen.getByRole("checkbox", { name: "高速スタートアップを無効化を実行候補に追加" }),
+      screen.getByRole("checkbox", { name: "高速スタートアップを無効化" }),
     );
     await user.click(
-      screen.getByRole("checkbox", { name: "Storage Senseを無効化を実行候補に追加" }),
+      screen.getByRole("checkbox", { name: "ストレージセンサーを無効化" }),
     );
     await user.click(screen.getAllByRole("button", { name: "確認して実行" })[0]);
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "実行する" }),
     );
 
-    expect(await screen.findByText("一部の項目で失敗しました")).toBeInTheDocument();
+    expect(await screen.findByText("一部の項目が失敗しました")).toBeInTheDocument();
     expect(mockInvoke).toHaveBeenCalledWith("disable_fast_startup", undefined);
     expect(mockInvoke).toHaveBeenCalledWith("disable_storage_sense", undefined);
     expect(screen.getByText("成功 1")).toBeInTheDocument();
@@ -165,19 +165,23 @@ describe("one-page console", () => {
     await user.click(screen.getByRole("button", { name: "端末返却" }));
     await user.click(
       screen.getByRole("checkbox", {
-        name: "ダウンロードディレクトリを削除を実行候補に追加",
+        name: "ダウンロードフォルダ内を削除",
       }),
     );
     await user.click(screen.getAllByRole("button", { name: "確認して実行" })[0]);
 
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("元に戻せない操作が含まれています")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("取り消しできない操作が含まれています"),
+    ).toBeInTheDocument();
     const execute = within(dialog).getByRole("button", { name: "実行する" });
     expect(execute).toBeDisabled();
     expect(mockInvoke).not.toHaveBeenCalledWith("delete_download_directory", undefined);
 
     await user.click(
-      within(dialog).getByRole("checkbox", { name: /内容を理解しました/ }),
+      within(dialog).getByRole("checkbox", {
+        name: /取り消しできない操作が含まれることを確認しました/,
+      }),
     );
     expect(execute).toBeEnabled();
     await user.click(execute);
@@ -188,22 +192,24 @@ describe("one-page console", () => {
   it("lets the operator keep selected standard apps out of the removal plan", async () => {
     const user = await renderLoadedApp();
     await user.click(screen.getByRole("button", { name: "アプリ" }));
-    await user.click(screen.getByRole("button", { name: "削除するアプリを選び直す" }));
+    await user.click(screen.getByRole("button", { name: "対象アプリを変更" }));
 
     const picker = await screen.findByRole("dialog");
-    expect(within(picker).getByText("2件を削除 / 全2件")).toBeInTheDocument();
-    await user.click(within(picker).getByRole("checkbox", { name: "One Appを削除する" }));
-    expect(within(picker).getByText("1件を削除 / 全2件")).toBeInTheDocument();
-    await user.click(within(picker).getByRole("button", { name: "この内容で決定" }));
+    expect(within(picker).getByText("削除対象 2件 / 全2件")).toBeInTheDocument();
+    await user.click(within(picker).getByRole("checkbox", { name: "One Appを削除対象にする" }));
+    expect(within(picker).getByText("削除対象 1件 / 全2件")).toBeInTheDocument();
+    await user.click(within(picker).getByRole("button", { name: "決定" }));
 
     expect(
       (await screen.findAllByText("標準の不要アプリを選んで削除（1件）")).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByRole("checkbox", { name: "One Appを削除する" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "One Appを削除対象にする" })).not.toBeInTheDocument();
     await user.click(screen.getAllByRole("button", { name: "確認して実行" })[0]);
     const review = await screen.findByRole("dialog");
     await user.click(
-      within(review).getByRole("checkbox", { name: /内容を理解しました/ }),
+      within(review).getByRole("checkbox", {
+        name: /取り消しできない操作が含まれることを確認しました/,
+      }),
     );
     await user.click(within(review).getByRole("button", { name: "実行する" }));
 
@@ -236,7 +242,7 @@ describe("one-page console", () => {
     failAdaptersOnce = true;
     const user = await renderLoadedApp();
     expect(
-      await screen.findByText(/ネットワークアダプターを取得できませんでした：接続失敗/),
+      await screen.findByText(/ネットワークアダプターの取得に失敗しました: 接続失敗/),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "再読み込み" }));
     await user.click(screen.getByRole("button", { name: /^ネットワーク/ }));

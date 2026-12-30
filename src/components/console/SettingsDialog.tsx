@@ -15,9 +15,9 @@ interface SettingsDialogProps {
 }
 
 const themeOptions = [
-  { value: "system", label: "システム", description: "Windowsの設定に合わせる", icon: Monitor },
-  { value: "light", label: "ライト", description: "明るい背景", icon: Sun },
-  { value: "dark", label: "ダーク", description: "暗い背景", icon: Moon },
+  { value: "system", label: "システム", icon: Monitor },
+  { value: "light", label: "ライト", icon: Sun },
+  { value: "dark", label: "ダーク", icon: Moon },
 ] as const;
 
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
@@ -41,17 +41,20 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
       open={open}
       onOpenChange={onOpenChange}
       title="設定"
-      description="このアプリの見た目と更新を確認します。"
+      description="表示テーマとアプリの更新を管理します。"
       footer={
-        <Button type="button" onClick={() => onOpenChange(false)}>
+        <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
           閉じる
         </Button>
       }
     >
       <section aria-labelledby="theme-heading">
-        <h3 id="theme-heading" className="text-sm font-semibold">
-          テーマ
+        <h3 id="theme-heading" className="text-[13px] font-semibold">
+          外観テーマ
         </h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          「システム」を選ぶとWindowsのテーマ設定に従います。
+        </p>
         <div className="mt-2.5 grid grid-cols-3 gap-2">
           {themeOptions.map((option) => {
             const Icon = option.icon;
@@ -63,42 +66,44 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                 aria-pressed={selected}
                 onClick={() => setTheme(option.value)}
                 className={cn(
-                  "flex flex-col items-start rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   selected
-                    ? "border-primary bg-accent/60 ring-1 ring-primary/25"
-                    : "hover:bg-accent/40",
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "bg-background text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
-                <Icon className="size-4" />
-                <span className="mt-2 text-sm font-medium">{option.label}</span>
-                <span className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
-                  {option.description}
-                </span>
+                <Icon className="size-3.5" />
+                <span>{option.label}</span>
               </button>
             );
           })}
         </div>
       </section>
 
-      <section aria-labelledby="update-heading" className="mt-6 border-t pt-5">
-        <h3 id="update-heading" className="text-sm font-semibold">
-          アップデート
-        </h3>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          新しい版があるか確認します。インストール前にもう一度確認します。
-        </p>
-        <Button
-          type="button"
-          className="mt-3"
-          variant="outline"
-          disabled={checkingUpdate}
-          onClick={() => {
-            void checkForUpdates();
-          }}
-        >
-          {checkingUpdate ? <LoaderCircle className="size-4 animate-spin" /> : null}
-          更新を確認
-        </Button>
+      <section aria-labelledby="update-heading" className="mt-5 border-t pt-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h3 id="update-heading" className="text-[13px] font-semibold">
+              アップデート
+            </h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              最新バージョンを確認します。更新が見つかった場合は、インストール前に確認ダイアログが表示されます。
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            disabled={checkingUpdate}
+            onClick={() => {
+              void checkForUpdates();
+            }}
+          >
+            {checkingUpdate ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
+            更新を確認
+          </Button>
+        </div>
       </section>
     </Modal>
   );

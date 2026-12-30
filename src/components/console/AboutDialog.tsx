@@ -13,7 +13,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
     <a
       href={href}
-      className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+      className="font-medium text-primary underline underline-offset-2 hover:opacity-80"
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -41,44 +41,45 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
       open={open}
       onOpenChange={onOpenChange}
       title="Stream Settings について"
-      description={version ? `バージョン ${version}` : "アプリのバージョンとライセンス情報です。"}
+      description={version ? `バージョン ${version}` : "バージョン・ライセンス情報"}
       footer={
-        <Button type="button" onClick={() => onOpenChange(false)}>
+        <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
           閉じる
         </Button>
       }
     >
-      <div className="space-y-4 text-sm leading-relaxed">
+      <div className="space-y-3.5 text-[13px] leading-relaxed">
         <p>
-          このソフトウェアは{" "}
           <ExternalLink href="https://github.com/MikanseiLaboratory/stream-settings">
             Mikansei Laboratory
-          </ExternalLink>
-          によって開発・保守されているフリーソフトウェアです。
-        </p>
-        <p className="text-muted-foreground">
-          MIT Licenseの下で提供されており、無償で使用、複製、変更、配布することができます。詳細は
+          </ExternalLink>{" "}
+          が開発・保守しているオープンソースソフトウェアです。MIT License
+          のもとで公開されており、無償で利用・改変・再配布できます（
           <ExternalLink href="https://github.com/MikanseiLaboratory/stream-settings/blob/main/LICENSE">
-            ライセンス
+            ライセンス全文
           </ExternalLink>
-          をご確認ください。
+          ）。
         </p>
-        <div className="rounded-lg border bg-muted/30 p-3.5 text-xs leading-relaxed text-muted-foreground">
-          <div className="font-semibold text-foreground">Win11Debloatへの帰属</div>
+
+        <div className="rounded-md border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+          <div className="font-semibold text-foreground">
+            サードパーティ帰属（Win11Debloat）
+          </div>
           <p className="mt-1">
-            不要アプリの削除、アプリの日本語名と説明、追加した設定項目と既定に戻す手順は、
+            不要アプリの削除定義・日本語表記および一部レジストリ設定（復元定義を含む）は、
             <ExternalLink href={WIN11DEBLOAT_SOURCE.repository}>
               Raphire/Win11Debloat
             </ExternalLink>
-            （MIT License）を基にしています。参照先コミットは
-            <code className="mx-1 rounded bg-background px-1 py-0.5 font-mono text-[11px]">
+            （MIT License、コミット{" "}
+            <code className="rounded bg-background px-1 py-0.5 font-mono text-[11px] text-foreground">
               {WIN11DEBLOAT_SOURCE.commit.slice(0, 12)}
             </code>
-            です。
+            ）を基にしています。
           </p>
         </div>
+
         <p className="text-xs text-muted-foreground">
-          このアプリはWindowsの設定を変更します。実行内容を確認し、必要に応じてバックアップしてから使用してください。
+          本アプリはWindowsのシステム設定を変更します。必要に応じて事前にバックアップを取ったうえでご利用ください。
         </p>
       </div>
     </Modal>

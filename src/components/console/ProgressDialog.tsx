@@ -22,15 +22,15 @@ interface ProgressDialogProps {
 function statusIcon(status: RunStatus) {
   switch (status) {
     case "running":
-      return <LoaderCircle className="size-4 animate-spin text-primary" />;
+      return <LoaderCircle className="size-3.5 animate-spin text-primary" />;
     case "success":
-      return <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />;
+      return <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />;
     case "failure":
-      return <XCircle className="size-4 text-red-600 dark:text-red-400" />;
+      return <XCircle className="size-3.5 text-red-600 dark:text-red-400" />;
     case "skipped":
-      return <MinusCircle className="size-4 text-muted-foreground" />;
+      return <MinusCircle className="size-3.5 text-muted-foreground" />;
     default:
-      return <Circle className="size-4 text-muted-foreground/50" />;
+      return <Circle className="size-3.5 text-muted-foreground/45" />;
   }
 }
 
@@ -64,11 +64,11 @@ export function ProgressDialog({
   const current = state?.items[state.currentIndex];
 
   const title = running
-    ? "変更を実行しています"
+    ? "設定を適用中"
     : state?.status === "cancelled"
-      ? "実行を停止しました"
+      ? "実行を中止しました"
       : summary.failure > 0
-        ? "一部の項目で失敗しました"
+        ? "一部の項目が失敗しました"
         : "実行が完了しました";
 
   return (
@@ -82,10 +82,12 @@ export function ProgressDialog({
       title={title}
       description={
         running
-          ? "アプリを閉じずに、そのままお待ちください。現在の操作が終わってから後続を止められます。"
+          ? "処理が完了するまでアプリを閉じずにお待ちください。実行中の項目が終わると後続を中止できます。"
           : state?.status === "cancelled"
-            ? "実行中の操作は完了させ、残りの項目は未実行にしました。"
-            : "項目ごとの結果を確認してください。失敗した項目だけを再試行できます。"
+            ? "実行中だった項目を完了し、残りの項目を未実行にしました。"
+            : summary.failure > 0
+              ? "結果を確認し、必要に応じて失敗した項目のみ再試行してください。"
+              : "選択したすべての項目が完了しました。"
       }
       hideClose={running}
       className="max-w-2xl"
@@ -93,6 +95,7 @@ export function ProgressDialog({
         running ? (
           <Button
             type="button"
+            size="sm"
             variant="outline"
             disabled={stopRequested}
             onClick={() => {
@@ -100,26 +103,33 @@ export function ProgressDialog({
               onStop();
             }}
           >
-            {stopRequested ? "現在の操作の完了を待っています…" : "残りを実行しない"}
+            {stopRequested ? "現在の項目の完了を待機中..." : "残りを中止"}
           </Button>
         ) : (
           <>
             {summary.failure > 0 && state ? (
-              <Button type="button" variant="outline" onClick={() => onRetry(failedTargets(state))}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => onRetry(failedTargets(state))}
+              >
                 失敗した項目を再試行
               </Button>
             ) : null}
-            <Button type="button" onClick={onClose}>
+            <Button type="button" size="sm" onClick={onClose}>
               閉じる
             </Button>
           </>
         )
       }
     >
-      <div className="mb-4">
+      <div className="mb-3.5">
         <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-          <span className="truncate text-sm font-medium">
-            {running && current ? actionDisplayLabel(current.action, current.entry) : `${completed} / ${summary.total} 件完了`}
+          <span className="truncate font-medium">
+            {running && current
+              ? actionDisplayLabel(current.action, current.entry)
+              : `${completed} / ${summary.total} 件完了`}
           </span>
           <span className="shrink-0 tabular-nums text-muted-foreground">{percent}%</span>
         </div>
@@ -129,7 +139,7 @@ export function ProgressDialog({
           aria-valuemax={100}
           aria-valuenow={percent}
           aria-label="実行の進捗"
-          className="h-2 overflow-hidden rounded-full bg-muted"
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <div
             className="h-full rounded-full bg-primary transition-[width] duration-300"
@@ -137,7 +147,7 @@ export function ProgressDialog({
           />
         </div>
         {!running ? (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             <Badge tone="success">成功 {summary.success}</Badge>
             {summary.failure > 0 ? <Badge tone="danger">失敗 {summary.failure}</Badge> : null}
             {summary.skipped > 0 ? <Badge tone="muted">未実行 {summary.skipped}</Badge> : null}
@@ -145,32 +155,40 @@ export function ProgressDialog({
         ) : null}
       </div>
 
-      <ol className="space-y-2">
+      <ol className="divide-y overflow-hidden rounded-md border bg-background">
         {state?.items.map((item: RunItem, index) => (
           <li
             key={item.entry.id}
             className={
               item.status === "running"
-                ? "rounded-lg border border-primary/40 bg-accent/35 p-3"
-                : "rounded-lg border bg-card p-3"
+                ? "bg-primary/[0.05] px-3 py-2 dark:bg-primary/[0.1]"
+                : "px-3 py-2"
             }
           >
             <div className="flex items-start gap-2.5">
               <span className="mt-0.5 shrink-0">{statusIcon(item.status)}</span>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-xs tabular-nums text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] tabular-nums text-muted-foreground">
                     {index + 1}/{state.items.length}
                   </span>
-                  <span className="text-sm font-medium">
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                     {actionDisplayLabel(item.action, item.entry)}
                   </span>
-                  <Badge tone={item.status === "failure" ? "danger" : item.status === "success" ? "success" : "muted"}>
+                  <Badge
+                    tone={
+                      item.status === "failure"
+                        ? "danger"
+                        : item.status === "success"
+                          ? "success"
+                          : "muted"
+                    }
+                  >
                     {statusLabel(item.status)}
                   </Badge>
                 </div>
                 {item.error ? (
-                  <p className="mt-1.5 whitespace-pre-wrap break-words rounded-md bg-red-500/10 px-2.5 py-2 text-xs leading-relaxed text-red-800 dark:text-red-200">
+                  <p className="mt-1.5 select-text whitespace-pre-wrap break-words rounded border border-red-600/20 bg-red-500/10 px-2.5 py-1.5 font-mono text-[11px] leading-relaxed text-red-800 dark:text-red-200">
                     {item.error}
                   </p>
                 ) : null}

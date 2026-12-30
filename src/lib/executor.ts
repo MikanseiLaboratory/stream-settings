@@ -43,7 +43,7 @@ export function targetUnavailableReason(target: RunTarget): string | undefined {
     target.action.invocation.kind === "app_picker" &&
     (!target.entry.appIds || target.entry.appIds.length === 0)
   ) {
-    return "アプリ一覧を取得できていません。アプリカテゴリで再読み込みしてから選び直してください。";
+    return "アプリ一覧を取得できていません。「アプリ」カテゴリで再読み込みしてください。";
   }
   return undefined;
 }

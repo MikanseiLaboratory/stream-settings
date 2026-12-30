@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import SearchX from "lucide-react/dist/esm/icons/search-x";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdminWarning } from "@/components/admin-warning";
 import { StartupUpdateCheck } from "@/components/startup-update-check";
@@ -23,7 +22,7 @@ import {
   ACTION_BY_ID,
   ACTION_CATALOG,
   APP_PICKER_ACTION_ID,
-  getRegistryTweakCount,
+  isRecommended,
 } from "@/data/catalog";
 import { CATEGORY_BY_ID } from "@/data/categories";
 import { buildAdapterActions } from "@/data/networkActions";
@@ -33,7 +32,7 @@ import {
   resolveTargets,
   type RunTarget,
 } from "@/lib/executor";
-import { formatInvokeError } from "@/lib/invoke";
+import { formatInvokeError, showErrorToast } from "@/lib/invoke";
 import {
   filterActions,
   groupActionsByCategory,
@@ -119,6 +118,14 @@ function App() {
     }
   }, []);
 
+  const relaunchAsAdmin = useCallback(async () => {
+    try {
+      await invoke("relaunch_as_admin");
+    } catch (error) {
+      showErrorToast(`管理者として再起動できませんでした: ${formatInvokeError(error)}`);
+    }
+  }, []);
+
   useEffect(() => {
     void invoke<boolean>("is_elevated")
       .then(setElevated)
@@ -130,7 +137,7 @@ function App() {
   useEffect(() => {
     if (initialSaved && initialSaved.dropped > 0 && !droppedNoticeShown.current) {
       droppedNoticeShown.current = true;
-      toast.message(`前回の選択から ${initialSaved.dropped} 件の項目を除外しました。`);
+      toast.message(`前回の選択から対象外の項目を ${initialSaved.dropped} 件除外しました。`);
     }
   }, [initialSaved]);
 
@@ -288,17 +295,32 @@ function App() {
     const reason = appsLoading
       ? "読み込み中"
       : appsError
-        ? "一覧を取得できません"
+        ? "取得エラー"
         : action.unavailableReason;
     return reason ? { ...action, unavailableReason: reason } : action;
   };
 
   const selectedIds = useMemo(() => new Set(selected.map((entry) => entry.id)), [selected]);
+  const selectedCountByCategory = useMemo(() => {
+    const counts: Partial<Record<CategoryId, number>> = {};
+    for (const entry of selected) {
+      const action = actionsById[entry.id];
+      if (!action) {
+        continue;
+      }
+      counts[action.category] = (counts[action.category] ?? 0) + 1;
+      if (isRecommended(action)) {
+        counts.recommended = (counts.recommended ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [actionsById, selected]);
+
   const currentCategory = CATEGORY_BY_ID[category];
   const pickerEntry = selected.find((entry) => entry.id === APP_PICKER_ACTION_ID);
   const pickerReady = Boolean(pickerEntry?.appIds && pickerEntry.appIds.length > 0);
 
-  const renderCard = (action: ActionDefinition) => {
+  const renderRow = (action: ActionDefinition) => {
     const shownAction = displayAction(action);
     return (
       <ActionCard
@@ -330,6 +352,7 @@ function App() {
             onQueryChange={setQuery}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenAbout={() => setAboutOpen(true)}
+            onRelaunchAdmin={() => void relaunchAsAdmin()}
             elevated={elevated}
             searchInputRef={searchInputRef}
           />
@@ -341,33 +364,37 @@ function App() {
                 setCategory(nextCategory);
                 setQuery("");
               }}
+              selectedCountByCategory={selectedCountByCategory}
             />
 
-            <main className="min-w-0 flex-1 overflow-y-auto p-5 pb-28 lg:p-7 lg:pb-8">
-              <div className="mx-auto max-w-4xl">
-                <div className="mb-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-bold tracking-tight">
+            <main className="min-w-0 flex-1 overflow-y-auto px-5 py-4 pb-20 md:pb-5">
+              <div className="mx-auto max-w-3xl">
+                <div className="mb-3.5 flex items-baseline justify-between gap-3">
+                  <div className="min-w-0">
+                    <h1 className="text-base font-semibold tracking-tight">
                       {searching ? "検索結果" : currentCategory.label}
                     </h1>
-                    <Badge tone="muted">{filteredActions.length}件</Badge>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {searching
+                        ? `「${query.trim()}」の一致項目（全カテゴリ）`
+                        : currentCategory.description}
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {searching
-                      ? `「${query.trim()}」に一致する項目を、すべてのカテゴリから探しています。`
-                      : currentCategory.description}
-                  </p>
+                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {filteredActions.length}件
+                  </span>
                 </div>
 
                 {appsError ? (
-                  <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-3 text-xs text-amber-900 dark:text-amber-200">
-                    <span className="min-w-0 flex-1">
-                      アプリ一覧を取得できませんでした：{appsError}
+                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+                    <span className="min-w-0 flex-1 select-text">
+                      アプリ一覧の取得に失敗しました: {appsError}
                     </span>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="h-7 px-2.5 text-xs"
                       onClick={() => void loadDebloatApps()}
                     >
                       再読み込み
@@ -375,14 +402,15 @@ function App() {
                   </div>
                 ) : null}
                 {adaptersError ? (
-                  <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-3 text-xs text-amber-900 dark:text-amber-200">
-                    <span className="min-w-0 flex-1">
-                      ネットワークアダプターを取得できませんでした：{adaptersError}
+                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+                    <span className="min-w-0 flex-1 select-text">
+                      ネットワークアダプターの取得に失敗しました: {adaptersError}
                     </span>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="h-7 px-2.5 text-xs"
                       onClick={() => void loadAdapters()}
                     >
                       再読み込み
@@ -390,58 +418,66 @@ function App() {
                   </div>
                 ) : null}
                 {category === "apps" && appsLoading ? (
-                  <p className="mb-4 text-xs text-muted-foreground">アプリ一覧を読み込んでいます…</p>
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    アプリ一覧を読み込んでいます...
+                  </p>
                 ) : null}
                 {category === "network" && adaptersLoading ? (
-                  <p className="mb-4 text-xs text-muted-foreground">
-                    ネットワークアダプターを確認しています…
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    ネットワークアダプターを取得しています...
                   </p>
                 ) : null}
 
                 {filteredActions.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center">
-                    <SearchX className="size-8 text-muted-foreground" />
-                    <h2 className="mt-3 text-base font-semibold">一致する項目がありません</h2>
-                    <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card/50 px-6 py-12 text-center">
+                    <SearchX className="size-6 text-muted-foreground" />
+                    <h2 className="mt-2.5 text-sm font-medium">一致する項目がありません</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {searching
-                        ? "別の言葉で検索するか、検索を解除してカテゴリから選んでください。"
-                        : "このカテゴリに表示できる項目はありません。"}
+                        ? "検索語を変更するか、検索をクリアしてカテゴリから選択してください。"
+                        : "このカテゴリに表示する項目はありません。"}
                     </p>
                     {searching ? (
                       <Button
                         type="button"
+                        size="sm"
                         variant="outline"
-                        className="mt-4"
+                        className="mt-3 h-8 text-xs"
                         onClick={() => setQuery("")}
                       >
-                        検索を解除
+                        検索をクリア
                       </Button>
                     ) : null}
                   </div>
                 ) : searching ? (
-                  <div className="space-y-7">
+                  <div className="space-y-4">
                     {searchGroups.map((group) => (
-                      <section key={group.category} aria-labelledby={`search-group-${group.category}`}>
-                        <div className="mb-2.5 flex items-center gap-2">
+                      <section
+                        key={group.category}
+                        aria-labelledby={`search-group-${group.category}`}
+                      >
+                        <div className="mb-1.5 flex items-center justify-between px-0.5">
                           <h2
                             id={`search-group-${group.category}`}
-                            className="text-sm font-semibold text-muted-foreground"
+                            className="text-xs font-semibold text-muted-foreground"
                           >
                             {group.label}
                           </h2>
-                          <span className="text-xs text-muted-foreground">{group.actions.length}件</span>
+                          <span className="text-[11px] tabular-nums text-muted-foreground">
+                            {group.actions.length}件
+                          </span>
                         </div>
-                        <ul className="space-y-3">{group.actions.map(renderCard)}</ul>
+                        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+                          {group.actions.map(renderRow)}
+                        </ul>
                       </section>
                     ))}
                   </div>
                 ) : (
-                  <ul className="space-y-3">{filteredActions.map(renderCard)}</ul>
+                  <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+                    {filteredActions.map(renderRow)}
+                  </ul>
                 )}
-
-                <p className="mt-7 text-center text-[11px] text-muted-foreground">
-                  Win11Debloat由来の設定 {getRegistryTweakCount()}項目を追加しています。変更はすべて実行前の確認画面を通ります。
-                </p>
               </div>
             </main>
 

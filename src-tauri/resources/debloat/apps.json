@@ -86,7 +86,7 @@
         "id": "Microsoft.PCManager",
         "method": "Appx",
         "displayName": "PC Manager",
-        "description": "Microsoft PC Manager システム クリーンアップおよび最適化ツールです (プリインストールされている場合が多いです)"
+        "description": "Microsoft PC Manager のシステム最適化ツール（プリインストール対象）"
       },
       {
         "id": "Microsoft.Getstarted",
@@ -151,8 +151,8 @@
       {
         "id": "Microsoft.News",
         "method": "Appx",
-        "displayName": "Microsoft.News",
-        "description": "同梱カタログに登録された削除候補です。"
+        "displayName": "Microsoft News（旧版）",
+        "description": "Windows向け旧ニュースアプリ"
       },
       {
         "id": "Microsoft.Office.OneNote",
@@ -320,7 +320,7 @@
         "id": "CyberLinkMediaSuiteEssentials",
         "method": "Appx",
         "displayName": "CyberLink Media Suite",
-        "description": "マルチメディア ソフトウェア スイートです (OEM によってプリインストールされていることが多いです)"
+        "description": "マルチメディアソフト一式（OEMプリインストール対象）"
       },
       {
         "id": "DisneyMagicKingdoms",
@@ -350,7 +350,7 @@
         "id": "EclipseManager",
         "method": "Appx",
         "displayName": "EclipseManager",
-        "description": "同梱カタログに登録された削除候補です。"
+        "description": "Windowsプリインストール関連の不要コンポーネント"
       },
       {
         "id": "FACEBOOK.FACEBOOK",

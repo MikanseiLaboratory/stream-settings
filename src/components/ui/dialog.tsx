@@ -32,34 +32,34 @@ export function Modal({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[86vh] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-background shadow-2xl outline-none",
+            "fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xl outline-none",
             className,
           )}
         >
-          <div className="border-b px-6 py-5 pr-12">
-            <DialogPrimitive.Title className="text-lg font-semibold tracking-tight">
+          <div className="border-b px-5 py-4 pr-11">
+            <DialogPrimitive.Title className="text-[15px] font-semibold leading-snug">
               {title}
             </DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              <DialogPrimitive.Description className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {description}
               </DialogPrimitive.Description>
             ) : null}
           </div>
           {!hideClose ? (
             <DialogPrimitive.Close
-              className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute right-3 top-3 inline-flex size-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="閉じる"
             >
               <X className="size-4" />
             </DialogPrimitive.Close>
           ) : null}
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-muted/30 px-6 py-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-sidebar px-5 py-3">
               {footer}
             </div>
           ) : null}

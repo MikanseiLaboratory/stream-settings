@@ -6,8 +6,8 @@ export function buildAdapterActions(adapters: NetworkAdapter[]): ActionDefinitio
     category: "network",
     label: `${adapter.name} をDHCPにする`,
     description: adapter.dhcp_enabled
-      ? `「${adapter.name}」は、すでに会場のネットワークから自動で設定を受け取る状態です。`
-      : `「${adapter.name}」を、会場のネットワークから自動で設定を受け取るようにします。${adapter.connected ? "現在接続中です。" : "現在は未接続です。"}`,
+      ? `${adapter.name} はすでにDHCPが有効です。`
+      : `${adapter.name} のIP設定をDHCP（自動取得）に切り替えます（${adapter.connected ? "接続中" : "未接続"}）。`,
     keywords: ["DHCP", "ネットワーク", "アダプター", adapter.name, adapter.description],
     impact: "standard",
     requiresAdmin: true,

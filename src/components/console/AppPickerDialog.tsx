@@ -74,52 +74,55 @@ export function AppPickerDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="削除するアプリを選ぶ"
-      description="標準セットの中から、このPCで削除したいアプリだけを残します。チェックを外したアプリは削除しません。"
+      title="削除対象アプリの選択"
+      description="チェックを入れたアプリを削除します。残したいアプリはチェックを外してください。"
       className="max-w-2xl"
       footer={
         <>
-          <div className="mr-auto text-xs text-muted-foreground">
-            {checked.size}件を削除 / 全{apps.length}件
+          <div className="mr-auto text-xs tabular-nums text-muted-foreground">
+            削除対象 {checked.size}件 / 全{apps.length}件
           </div>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" size="sm" variant="outline" onClick={() => onOpenChange(false)}>
             キャンセル
           </Button>
           <Button
             type="button"
+            size="sm"
             disabled={checked.size === 0}
             onClick={() => onConfirm([...checked])}
           >
-            この内容で決定
+            決定
           </Button>
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="アプリ名・説明・IDで検索"
-            aria-label="削除するアプリを検索"
-            className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            placeholder="アプリ名・説明・パッケージIDで絞り込み"
+            aria-label="削除対象アプリを絞り込み"
+            className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-[13px] outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
           />
         </div>
         <Button
           type="button"
           size="sm"
           variant="outline"
+          className="h-8 px-2.5 text-xs"
           disabled={visibleApps.length === 0}
           onClick={selectVisible}
         >
-          表示中をすべて選択
+          表示中を全選択
         </Button>
         <Button
           type="button"
           size="sm"
           variant="ghost"
+          className="h-8 px-2.5 text-xs"
           disabled={checked.size === 0}
           onClick={() => setChecked(new Set())}
         >
@@ -127,18 +130,18 @@ export function AppPickerDialog({
         </Button>
       </div>
 
-      <div className="mt-3 max-h-[48vh] overflow-y-auto rounded-lg border">
+      <div className="mt-3 max-h-[48vh] overflow-y-auto rounded-md border bg-background">
         {visibleApps.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-sm text-muted-foreground">
+          <div className="flex flex-col items-center justify-center px-4 py-10 text-center text-xs text-muted-foreground">
             <p>一致するアプリがありません。</p>
             <Button
               type="button"
               size="sm"
               variant="link"
-              className="mt-1"
+              className="mt-1 h-auto p-0 text-xs"
               onClick={() => setQuery("")}
             >
-              検索を解除
+              検索をクリア
             </Button>
           </div>
         ) : (
@@ -146,26 +149,37 @@ export function AppPickerDialog({
             {visibleApps.map((app) => {
               const isChecked = checked.has(app.id);
               return (
-                <li key={app.id} className="flex items-start gap-3 px-3.5 py-3">
+                <li
+                  key={app.id}
+                  className={
+                    isChecked
+                      ? "flex items-start gap-2.5 bg-primary/[0.04] px-3 py-2 dark:bg-primary/[0.08]"
+                      : "flex items-start gap-2.5 px-3 py-2 hover:bg-accent/40"
+                  }
+                >
                   <input
                     id={`debloat-app-${app.id}`}
                     type="checkbox"
-                    className="mt-1 size-4 shrink-0 accent-primary"
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
                     checked={isChecked}
                     onChange={(event) => toggleApp(app.id, event.target.checked)}
-                    aria-label={`${app.displayName}を削除する`}
+                    aria-label={`${app.displayName}を削除対象にする`}
                   />
                   <label htmlFor={`debloat-app-${app.id}`} className="min-w-0 flex-1 cursor-pointer">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-medium">{app.displayName}</span>
-                      {app.method === "WinGet" ? <Badge tone="outline">WinGet</Badge> : null}
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-[13px] font-medium">
+                          {app.displayName}
+                        </span>
+                        {app.method === "WinGet" ? <Badge tone="outline">WinGet</Badge> : null}
+                      </div>
+                      <code className="shrink-0 font-mono text-[10px] text-muted-foreground/75">
+                        {app.id}
+                      </code>
                     </div>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                       {app.description}
                     </p>
-                    <code className="mt-1 block truncate font-mono text-[10px] text-muted-foreground/80">
-                      {app.id}
-                    </code>
                   </label>
                 </li>
               );
